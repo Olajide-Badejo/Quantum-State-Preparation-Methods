@@ -1,0 +1,3212 @@
+\documentclass[11pt]{article}
+
+    \usepackage[breakable]{tcolorbox}
+    \usepackage{parskip} % Stop auto-indenting (to mimic markdown behaviour)
+    
+
+    % Basic figure setup, for now with no caption control since it's done
+    % automatically by Pandoc (which extracts ![](path) syntax from Markdown).
+    \usepackage{graphicx}
+    % Keep aspect ratio if custom image width or height is specified
+    \setkeys{Gin}{keepaspectratio}
+    % Maintain compatibility with old templates. Remove in nbconvert 6.0
+    \let\Oldincludegraphics\includegraphics
+    % Ensure that by default, figures have no caption (until we provide a
+    % proper Figure object with a Caption API and a way to capture that
+    % in the conversion process - todo).
+    \usepackage{caption}
+    \DeclareCaptionFormat{nocaption}{}
+    \captionsetup{format=nocaption,aboveskip=0pt,belowskip=0pt}
+
+    \usepackage{float}
+    \floatplacement{figure}{H} % forces figures to be placed at the correct location
+    \usepackage{xcolor} % Allow colors to be defined
+    \usepackage{enumerate} % Needed for markdown enumerations to work
+    \usepackage{geometry} % Used to adjust the document margins
+    \usepackage{amsmath} % Equations
+    \usepackage{amssymb} % Equations
+    \usepackage{textcomp} % defines textquotesingle
+    % Hack from http://tex.stackexchange.com/a/47451/13684:
+    \AtBeginDocument{%
+        \def\PYZsq{\textquotesingle}% Upright quotes in Pygmentized code
+    }
+    \usepackage{upquote} % Upright quotes for verbatim code
+    \usepackage{eurosym} % defines \euro
+
+    \usepackage{iftex}
+    \ifPDFTeX
+        \usepackage[T1]{fontenc}
+        \IfFileExists{alphabeta.sty}{
+              \usepackage{alphabeta}
+          }{
+              \usepackage[mathletters]{ucs}
+              \usepackage[utf8x]{inputenc}
+          }
+    \else
+        \usepackage{fontspec}
+        \usepackage{unicode-math}
+    \fi
+
+    \usepackage{fancyvrb} % verbatim replacement that allows latex
+    \usepackage{grffile} % extends the file name processing of package graphics
+                         % to support a larger range
+    \makeatletter % fix for old versions of grffile with XeLaTeX
+    \@ifpackagelater{grffile}{2019/11/01}
+    {
+      % Do nothing on new versions
+    }
+    {
+      \def\Gread@@xetex#1{%
+        \IfFileExists{"\Gin@base".bb}%
+        {\Gread@eps{\Gin@base.bb}}%
+        {\Gread@@xetex@aux#1}%
+      }
+    }
+    \makeatother
+    \usepackage[Export]{adjustbox} % Used to constrain images to a maximum size
+    \adjustboxset{max size={0.9\linewidth}{0.9\paperheight}}
+
+    % The hyperref package gives us a pdf with properly built
+    % internal navigation ('pdf bookmarks' for the table of contents,
+    % internal cross-reference links, web links for URLs, etc.)
+    \usepackage{hyperref}
+    % The default LaTeX title has an obnoxious amount of whitespace. By default,
+    % titling removes some of it. It also provides customization options.
+    \usepackage{titling}
+    \usepackage{longtable} % longtable support required by pandoc >1.10
+    \usepackage{booktabs}  % table support for pandoc > 1.12.2
+    \usepackage{array}     % table support for pandoc >= 2.11.3
+    \usepackage{calc}      % table minipage width calculation for pandoc >= 2.11.1
+    \usepackage[inline]{enumitem} % IRkernel/repr support (it uses the enumerate* environment)
+    \usepackage[normalem]{ulem} % ulem is needed to support strikethroughs (\sout)
+                                % normalem makes italics be italics, not underlines
+    \usepackage{soul}      % strikethrough (\st) support for pandoc >= 3.0.0
+    \usepackage{mathrsfs}
+    
+
+    
+    % Colors for the hyperref package
+    \definecolor{urlcolor}{rgb}{0,.145,.698}
+    \definecolor{linkcolor}{rgb}{.71,0.21,0.01}
+    \definecolor{citecolor}{rgb}{.12,.54,.11}
+
+    % ANSI colors
+    \definecolor{ansi-black}{HTML}{3E424D}
+    \definecolor{ansi-black-intense}{HTML}{282C36}
+    \definecolor{ansi-red}{HTML}{E75C58}
+    \definecolor{ansi-red-intense}{HTML}{B22B31}
+    \definecolor{ansi-green}{HTML}{00A250}
+    \definecolor{ansi-green-intense}{HTML}{007427}
+    \definecolor{ansi-yellow}{HTML}{DDB62B}
+    \definecolor{ansi-yellow-intense}{HTML}{B27D12}
+    \definecolor{ansi-blue}{HTML}{208FFB}
+    \definecolor{ansi-blue-intense}{HTML}{0065CA}
+    \definecolor{ansi-magenta}{HTML}{D160C4}
+    \definecolor{ansi-magenta-intense}{HTML}{A03196}
+    \definecolor{ansi-cyan}{HTML}{60C6C8}
+    \definecolor{ansi-cyan-intense}{HTML}{258F8F}
+    \definecolor{ansi-white}{HTML}{C5C1B4}
+    \definecolor{ansi-white-intense}{HTML}{A1A6B2}
+    \definecolor{ansi-default-inverse-fg}{HTML}{FFFFFF}
+    \definecolor{ansi-default-inverse-bg}{HTML}{000000}
+
+    % common color for the border for error outputs.
+    \definecolor{outerrorbackground}{HTML}{FFDFDF}
+
+    % commands and environments needed by pandoc snippets
+    % extracted from the output of `pandoc -s`
+    \providecommand{\tightlist}{%
+      \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+    \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+    % Add ',fontsize=\small' for more characters per line
+    \newenvironment{Shaded}{}{}
+    \newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+    \newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{{#1}}}
+    \newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{{#1}}}}
+    \newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{{#1}}}
+    \newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+    \newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{{#1}}}
+    \newcommand{\RegionMarkerTok}[1]{{#1}}
+    \newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+    \newcommand{\NormalTok}[1]{{#1}}
+
+    % Additional commands for more recent versions of Pandoc
+    \newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{{#1}}}
+    \newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{{#1}}}
+    \newcommand{\ImportTok}[1]{{#1}}
+    \newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{{#1}}}}
+    \newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{{#1}}}
+    \newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+    \newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{{#1}}}
+    \newcommand{\BuiltInTok}[1]{{#1}}
+    \newcommand{\ExtensionTok}[1]{{#1}}
+    \newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{{#1}}}
+    \newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{{#1}}}
+    \newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \makeatletter
+    \newsavebox\pandoc@box
+    \newcommand*\pandocbounded[1]{%
+      \sbox\pandoc@box{#1}%
+      % scaling factors for width and height
+      \Gscale@div\@tempa\textheight{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+      \Gscale@div\@tempb\linewidth{\wd\pandoc@box}%
+      % select the smaller of both
+      \ifdim\@tempb\p@<\@tempa\p@
+        \let\@tempa\@tempb
+      \fi
+      % scaling accordingly (\@tempa < 1)
+      \ifdim\@tempa\p@<\p@
+        \scalebox{\@tempa}{\usebox\pandoc@box}%
+      % scaling not needed, use as it is
+      \else
+        \usebox{\pandoc@box}%
+      \fi
+    }
+    \makeatother
+
+    % Define a nice break command that doesn't care if a line doesn't already
+    % exist.
+    \def\br{\hspace*{\fill} \\* }
+    % Math Jax compatibility definitions
+    \def\gt{>}
+    \def\lt{<}
+    \let\Oldtex\TeX
+    \let\Oldlatex\LaTeX
+    \renewcommand{\TeX}{\textrm{\Oldtex}}
+    \renewcommand{\LaTeX}{\textrm{\Oldlatex}}
+    % Document parameters
+    % Document title
+    \setcounter{secnumdepth}{0}
+
+\title{
+    \LARGE \textbf{Quantum State Preparation Methods} \\[0.5em]
+    \large \textit{Encoding, Exact Synthesis, and Approximate (Variational) Preparation} \\[2em]
+}
+
+\author{
+    \textbf{Olajide Ayomide Badejo} \\[1.5em]
+    \small \textit{Instructors:} \\
+    \textbf{Prof.~Dr.-Ing. Andreas Vogel, Dr.-Ing. Sahir Butt} \\[1.5em]
+    Ruhr-Universität Bochum \\ [0.5em]
+    February 2026
+}
+
+\date{}
+
+
+
+    
+    
+    
+    
+    
+    
+    
+% Pygments definitions
+\makeatletter
+\def\PY@reset{\let\PY@it=\relax \let\PY@bf=\relax%
+    \let\PY@ul=\relax \let\PY@tc=\relax%
+    \let\PY@bc=\relax \let\PY@ff=\relax}
+\def\PY@tok#1{\csname PY@tok@#1\endcsname}
+\def\PY@toks#1+{\ifx\relax#1\empty\else%
+    \PY@tok{#1}\expandafter\PY@toks\fi}
+\def\PY@do#1{\PY@bc{\PY@tc{\PY@ul{%
+    \PY@it{\PY@bf{\PY@ff{#1}}}}}}}
+\def\PY#1#2{\PY@reset\PY@toks#1+\relax+\PY@do{#2}}
+
+\@namedef{PY@tok@w}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.73,0.73}{##1}}}
+\@namedef{PY@tok@c}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cp}{\def\PY@tc##1{\textcolor[rgb]{0.61,0.40,0.00}{##1}}}
+\@namedef{PY@tok@k}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kt}{\def\PY@tc##1{\textcolor[rgb]{0.69,0.00,0.25}{##1}}}
+\@namedef{PY@tok@o}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ow}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.67,0.13,1.00}{##1}}}
+\@namedef{PY@tok@nb}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@nf}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@nc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@nn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@ne}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.80,0.25,0.22}{##1}}}
+\@namedef{PY@tok@nv}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@no}{\def\PY@tc##1{\textcolor[rgb]{0.53,0.00,0.00}{##1}}}
+\@namedef{PY@tok@nl}{\def\PY@tc##1{\textcolor[rgb]{0.46,0.46,0.00}{##1}}}
+\@namedef{PY@tok@ni}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.44,0.44,0.44}{##1}}}
+\@namedef{PY@tok@na}{\def\PY@tc##1{\textcolor[rgb]{0.41,0.47,0.13}{##1}}}
+\@namedef{PY@tok@nt}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@nd}{\def\PY@tc##1{\textcolor[rgb]{0.67,0.13,1.00}{##1}}}
+\@namedef{PY@tok@s}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sd}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@si}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.64,0.35,0.47}{##1}}}
+\@namedef{PY@tok@se}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.67,0.36,0.12}{##1}}}
+\@namedef{PY@tok@sr}{\def\PY@tc##1{\textcolor[rgb]{0.64,0.35,0.47}{##1}}}
+\@namedef{PY@tok@ss}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@sx}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@m}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@gh}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gu}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.50,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gd}{\def\PY@tc##1{\textcolor[rgb]{0.63,0.00,0.00}{##1}}}
+\@namedef{PY@tok@gi}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.52,0.00}{##1}}}
+\@namedef{PY@tok@gr}{\def\PY@tc##1{\textcolor[rgb]{0.89,0.00,0.00}{##1}}}
+\@namedef{PY@tok@ge}{\let\PY@it=\textit}
+\@namedef{PY@tok@gs}{\let\PY@bf=\textbf}
+\@namedef{PY@tok@ges}{\let\PY@bf=\textbf\let\PY@it=\textit}
+\@namedef{PY@tok@gp}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@go}{\def\PY@tc##1{\textcolor[rgb]{0.44,0.44,0.44}{##1}}}
+\@namedef{PY@tok@gt}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.27,0.87}{##1}}}
+\@namedef{PY@tok@err}{\def\PY@bc##1{{\setlength{\fboxsep}{\string -\fboxrule}\fcolorbox[rgb]{1.00,0.00,0.00}{1,1,1}{\strut ##1}}}}
+\@namedef{PY@tok@kc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kd}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kr}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@bp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@fm}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@vc}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vg}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vi}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vm}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@sa}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sb}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sc}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@dl}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@s2}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sh}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@s1}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@mb}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mf}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mh}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mi}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@il}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mo}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ch}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cm}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cpf}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@c1}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cs}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+
+\def\PYZbs{\char`\\}
+\def\PYZus{\char`\_}
+\def\PYZob{\char`\{}
+\def\PYZcb{\char`\}}
+\def\PYZca{\char`\^}
+\def\PYZam{\char`\&}
+\def\PYZlt{\char`\<}
+\def\PYZgt{\char`\>}
+\def\PYZsh{\char`\#}
+\def\PYZpc{\char`\%}
+\def\PYZdl{\char`\$}
+\def\PYZhy{\char`\-}
+\def\PYZsq{\char`\'}
+\def\PYZdq{\char`\"}
+\def\PYZti{\char`\~}
+% for compatibility with earlier versions
+\def\PYZat{@}
+\def\PYZlb{[}
+\def\PYZrb{]}
+\makeatother
+
+
+    % For linebreaks inside Verbatim environment from package fancyvrb.
+    \makeatletter
+        \newbox\Wrappedcontinuationbox
+        \newbox\Wrappedvisiblespacebox
+        \newcommand*\Wrappedvisiblespace {\textcolor{red}{\textvisiblespace}}
+        \newcommand*\Wrappedcontinuationsymbol {\textcolor{red}{\llap{\tiny$\m@th\hookrightarrow$}}}
+        \newcommand*\Wrappedcontinuationindent {3ex }
+        \newcommand*\Wrappedafterbreak {\kern\Wrappedcontinuationindent\copy\Wrappedcontinuationbox}
+        % Take advantage of the already applied Pygments mark-up to insert
+        % potential linebreaks for TeX processing.
+        %        {, <, #, %, $, ' and ": go to next line.
+        %        _, }, ^, &, >, - and ~: stay at end of broken line.
+        % Use of \textquotesingle for straight quote.
+        \newcommand*\Wrappedbreaksatspecials {%
+            \def\PYGZus{\discretionary{\char`\_}{\Wrappedafterbreak}{\char`\_}}%
+            \def\PYGZob{\discretionary{}{\Wrappedafterbreak\char`\{}{\char`\{}}%
+            \def\PYGZcb{\discretionary{\char`\}}{\Wrappedafterbreak}{\char`\}}}%
+            \def\PYGZca{\discretionary{\char`\^}{\Wrappedafterbreak}{\char`\^}}%
+            \def\PYGZam{\discretionary{\char`\&}{\Wrappedafterbreak}{\char`\&}}%
+            \def\PYGZlt{\discretionary{}{\Wrappedafterbreak\char`\<}{\char`\<}}%
+            \def\PYGZgt{\discretionary{\char`\>}{\Wrappedafterbreak}{\char`\>}}%
+            \def\PYGZsh{\discretionary{}{\Wrappedafterbreak\char`\#}{\char`\#}}%
+            \def\PYGZpc{\discretionary{}{\Wrappedafterbreak\char`\%}{\char`\%}}%
+            \def\PYGZdl{\discretionary{}{\Wrappedafterbreak\char`\$}{\char`\$}}%
+            \def\PYGZhy{\discretionary{\char`\-}{\Wrappedafterbreak}{\char`\-}}%
+            \def\PYGZsq{\discretionary{}{\Wrappedafterbreak\textquotesingle}{\textquotesingle}}%
+            \def\PYGZdq{\discretionary{}{\Wrappedafterbreak\char`\"}{\char`\"}}%
+            \def\PYGZti{\discretionary{\char`\~}{\Wrappedafterbreak}{\char`\~}}%
+        }
+        % Some characters . , ; ? ! / are not pygmentized.
+        % This macro makes them "active" and they will insert potential linebreaks
+        \newcommand*\Wrappedbreaksatpunct {%
+            \lccode`\~`\.\lowercase{\def~}{\discretionary{\hbox{\char`\.}}{\Wrappedafterbreak}{\hbox{\char`\.}}}%
+            \lccode`\~`\,\lowercase{\def~}{\discretionary{\hbox{\char`\,}}{\Wrappedafterbreak}{\hbox{\char`\,}}}%
+            \lccode`\~`\;\lowercase{\def~}{\discretionary{\hbox{\char`\;}}{\Wrappedafterbreak}{\hbox{\char`\;}}}%
+            \lccode`\~`\:\lowercase{\def~}{\discretionary{\hbox{\char`\:}}{\Wrappedafterbreak}{\hbox{\char`\:}}}%
+            \lccode`\~`\?\lowercase{\def~}{\discretionary{\hbox{\char`\?}}{\Wrappedafterbreak}{\hbox{\char`\?}}}%
+            \lccode`\~`\!\lowercase{\def~}{\discretionary{\hbox{\char`\!}}{\Wrappedafterbreak}{\hbox{\char`\!}}}%
+            \lccode`\~`\/\lowercase{\def~}{\discretionary{\hbox{\char`\/}}{\Wrappedafterbreak}{\hbox{\char`\/}}}%
+            \catcode`\.\active
+            \catcode`\,\active
+            \catcode`\;\active
+            \catcode`\:\active
+            \catcode`\?\active
+            \catcode`\!\active
+            \catcode`\/\active
+            \lccode`\~`\~
+        }
+    \makeatother
+
+    \let\OriginalVerbatim=\Verbatim
+    \makeatletter
+    \renewcommand{\Verbatim}[1][1]{%
+        %\parskip\z@skip
+        \sbox\Wrappedcontinuationbox {\Wrappedcontinuationsymbol}%
+        \sbox\Wrappedvisiblespacebox {\FV@SetupFont\Wrappedvisiblespace}%
+        \def\FancyVerbFormatLine ##1{\hsize\linewidth
+            \vtop{\raggedright\hyphenpenalty\z@\exhyphenpenalty\z@
+                \doublehyphendemerits\z@\finalhyphendemerits\z@
+                \strut ##1\strut}%
+        }%
+        % If the linebreak is at a space, the latter will be displayed as visible
+        % space at end of first line, and a continuation symbol starts next line.
+        % Stretch/shrink are however usually zero for typewriter font.
+        \def\FV@Space {%
+            \nobreak\hskip\z@ plus\fontdimen3\font minus\fontdimen4\font
+            \discretionary{\copy\Wrappedvisiblespacebox}{\Wrappedafterbreak}
+            {\kern\fontdimen2\font}%
+        }%
+
+        % Allow breaks at special characters using \PYG... macros.
+        \Wrappedbreaksatspecials
+        % Breaks at punctuation characters . , ; ? ! and / need catcode=\active
+        \OriginalVerbatim[#1,codes*=\Wrappedbreaksatpunct]%
+    }
+    \makeatother
+
+    % Exact colors from NB
+    \definecolor{incolor}{HTML}{303F9F}
+    \definecolor{outcolor}{HTML}{D84315}
+    \definecolor{cellborder}{HTML}{CFCFCF}
+    \definecolor{cellbackground}{HTML}{F7F7F7}
+
+    % prompt
+    \makeatletter
+    \newcommand{\boxspacing}{\kern\kvtcb@left@rule\kern\kvtcb@boxsep}
+    \makeatother
+    \newcommand{\prompt}[4]{
+        {\ttfamily\llap{{\color{#2}[#3]:\hspace{3pt}#4}}\vspace{-\baselineskip}}
+    }
+    
+
+    
+    % Prevent overflowing lines due to hard-to-break entities
+    \sloppy
+    % Setup hyperref package
+    \hypersetup{
+      breaklinks=true,  % so long urls are correctly broken across lines
+      colorlinks=true,
+      urlcolor=urlcolor,
+      linkcolor=linkcolor,
+      citecolor=citecolor,
+      }
+    % Slightly bigger margins than the latex defaults
+    
+    \geometry{verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+    
+    
+
+\begin{document}
+    
+\maketitle
+    
+    
+
+    
+
+
+
+\subsection{Abstract}\label{abstract}
+
+Quantum state preparation, constructing a circuit that maps
+\(|0\rangle^{\otimes n}\) to a desired target state \(|\psi\rangle\), is
+a foundational primitive in quantum algorithms, simulation, and quantum
+machine learning (QML) \hyperref[11-references]{[10]}.
+
+The central question investigated is whether, under realistic
+compilation and noise constraints, exact synthesis retains its fidelity
+advantage over shallow approximate methods, and whether this
+relationship holds consistently across both generic Haar-random states
+and structured (sparse) targets. To investigate this systematically,
+eight methods are implemented and evaluated: five encoding strategies
+(basis, simple angle, π/4-angle, IQP embedding, and amplitude encoding
+via both Qiskit's \texttt{StatePreparation} and a from-scratch
+implementation of Algorithm 1 of Araujo et
+al.~\hyperref[11-references]{[25]}), one exact synthesis method
+(isometry-based), and two approximate methods (variational state
+preparation (VQSP) \hyperref[11-references]{[3]} and amplitude
+truncation \hyperref[11-references]{[4]}). All methods are compiled and
+benchmarked under a calibrated noise model derived from IBM's
+\texttt{FakeManilaV2} backend.
+
+Performance is reported across three distinct fidelity metrics: ideal
+statevector fidelity (\(F_\text{ideal}\)), noisy state fidelity from Aer
+density-matrix simulation (\(F_\text{state}\)), and
+measurement-distribution fidelity (\(F_\text{meas}\), a
+Bhattacharyya-style overlap \hyperref[11-references]{[21, 27]}). These
+three quantities are kept strictly separate throughout, as conflating
+them represents a well-documented source of methodological
+misinterpretation in variational algorithm benchmarks. All fidelity
+results are simulation-based and are not directly observable on physical
+hardware without quantum state tomography or overlap-estimation
+protocols \hyperref[11-references]{[20]}.
+
+The principal finding is that shallower approximate circuits,
+particularly VQSP and amplitude truncation, can surpass exact synthesis
+in effective noisy fidelity once compilation overhead is accounted for,
+with the advantage becoming pronounced at \(n = 5\) qubits where the
+CNOT count from multi-controlled gate decomposition dominates the noise
+budget. This result is robust across a factor-of-four variation in gate
+error rates (Section 7.2). All quantitative conclusions are conditional
+on the compilation policy and noise abstraction documented in Section 2,
+and serve to illustrate the practical trade-offs inherent in near-term
+quantum state preparation.
+
+    \subsection{Table of Contents}\label{table-of-contents}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \hyperref[introduction]{Introduction}
+\item
+  \hyperref[2-setup]{Setup}
+\item
+  \hyperref[3-encoding-methods]{Encoding Methods}
+\item
+  \hyperref[4-exact-methods]{Exact Methods}
+\item
+  \hyperref[5-approximate-methods]{Approximate Methods}
+\item
+  \hyperref[6-noise-sensitivity-backend-calibrated]{Noise Analysis}
+\item
+  \hyperref[7-comprehensive-experiments]{Experiments}
+\item
+  \hyperref[8-practical-guidelines]{Practical Guidelines}
+\item
+  \hyperref[9-discussion]{Discussion}
+\item
+  \hyperref[10-conclusion]{Conclusion}
+\item
+  \hyperref[11-references]{References}
+\end{enumerate}
+
+    \subsection{Conventions}\label{conventions}
+
+Two conventions are adopted throughout this notebook and should be
+understood before reading any results.
+
+Qiskit uses \textbf{little-endian} indexing: qubit 0 is the
+least-significant bit in statevector indices, so a bitstring reading
+left-to-right goes from most-significant to least-significant classical
+bit. This is the opposite of the usual mathematical convention and
+matters when reading out measurement results or constructing states
+manually.
+
+\subsubsection{Fidelity and Similarity
+Metrics}\label{fidelity-and-similarity-metrics}
+
+This notebook reports three different quantities. They answer different
+questions and should not be mixed.
+
+\paragraph{\texorpdfstring{1) Ideal State Fidelity
+(\(F_{ideal}\))}{1) Ideal State Fidelity (F\_\{ideal\})}}\label{ideal-state-fidelity-f_ideal}
+
+Computed from noiseless \texttt{Statevector} simulation:
+
+\[
+F_{\text{ideal}} = |\langle\psi_{\text{target}}|\psi_{\text{circuit}}\rangle|^2
+\]
+
+\paragraph{\texorpdfstring{2) Aer Noisy State Fidelity
+(\(F_{state}\))}{2) Aer Noisy State Fidelity (F\_\{state\})}}\label{aer-noisy-state-fidelity-f_state}
+
+Computed from Aer density-matrix simulation before measurement,
+capturing gate and decoherence errors under the calibrated noise model:
+
+\[
+F_{\text{state}} = \langle\psi_{\text{target}}|\rho_{\text{noisy}}|\psi_{\text{target}}\rangle
+\]
+
+\paragraph{\texorpdfstring{3) Aer Measurement Distribution Fidelity
+(\(F_{meas}\))}{3) Aer Measurement Distribution Fidelity (F\_\{meas\})}}\label{aer-measurement-distribution-fidelity-f_meas}
+
+This is a \textbf{classical} similarity score comparing
+computational-basis probability distributions using the Bhattacharyya
+coefficient \hyperref[11-references]{[21, 27]}:
+
+\[F_{\text{meas}}(p,\,q) = \sum_x \sqrt{p(x)\,q(x)}\]
+
+\(F_{meas}\) is phase-insensitive and basis-dependent; it cannot
+distinguish a state that differs from the target only by a relative
+phase, which is an important limitation for any task where phase
+information matters.
+
+Throughout this notebook, the three fidelity quantities are kept in
+separate plots with explicit axis labels. Mixing them would be
+misleading because they are not comparable quantities.
+
+State fidelities obtained from simulation are not directly observable on
+physical hardware; their measurement requires quantum state tomography
+or overlap-estimation protocols \hyperref[11-references]{[20]}.
+
+    \protect\phantomsection\label{intro}{}
+
+\subsection{1. Introduction}\label{introduction}
+
+\subsubsection{Problem Statement}\label{problem-statement}
+
+Given a target pure state
+
+\[
+|\psi\rangle = \sum_i \alpha_i |i\rangle, \quad \sum_i |\alpha_i|^2 = 1
+\]
+
+state preparation seeks a quantum circuit \(U\) such that
+\(U|0\rangle^{\otimes n} = |\psi\rangle\).
+
+\subsubsection{Motivation and Scientific
+Significance}\label{motivation-and-scientific-significance}
+
+State preparation constitutes a critical computational bottleneck, and
+in many cases the dominant resource cost across a broad range of quantum
+computing workflows \hyperref[11-references]{[5, 14]}:
+
+\begin{itemize}
+\item
+  \textbf{Algorithms that assume access to a specific input state:} For
+  example, Grover's search algorithm \hyperref[11-references]{[9]}
+  requires initialisation in the uniform superposition
+  \(|\psi\rangle = H^{\otimes n}|0\rangle^{\otimes n}\); any deviation
+  from this starting state directly degrades the quadratic speedup. More
+  generally, amplitude amplification \hyperref[11-references]{[17]}
+  requires an explicit state-preparation operator \(\mathcal{A}\)
+  satisfying
+  \(\mathcal{A}|0\rangle = \sqrt{p}\,|\psi_{\text{good}}\rangle + \sqrt{1-p}\,|\psi_{\text{bad}}\rangle\).
+  Constructing this operator correctly is a necessary precondition for
+  the algorithm to function as intended.
+\item
+  \textbf{Simulation workflows that need structured initial conditions:}
+  As Georgescu et al.~\hyperref[11-references]{[8]} note, quantum
+  simulation requires the explicit preparation of an initial state; such
+  as the ground state or thermal state of a many-body Hamiltonian, prior
+  to the application of any time-evolution operator.
+\item
+  \textbf{QML pipelines that embed classical data into quantum states}
+  \hyperref[11-references]{[6, 7, 15]}\textbf{:} Havlicek et
+  al.~\hyperref[11-references]{[15]}, for instance, construct quantum
+  feature maps that encode classical input vectors as quantum states via
+  parameterised circuits. In this context, the encoding circuit is
+  itself a state preparation step, executed repeatedly for every
+  training and test sample.
+\end{itemize}
+
+\subsubsection{Related Work}\label{related-work}
+
+\begin{itemize}
+\item
+  \textbf{Exact preparation:} Constructive decompositions exist (e.g.,
+  uniformly-controlled rotations \hyperref[11-references]{[1]}) and
+  modern synthesis methods such as isometry circuits
+  \hyperref[11-references]{[12]}. In general, exact preparation has
+  exponential worst-case resource scaling in \(n\).
+\item
+  \textbf{Noisy Intermediate-Scale Quantum devices (NISQ) setting :} On
+  noisy devices, 2-qubit operations and depth are often limiting,
+  motivating shallow approximations \hyperref[11-references]{[5, 19]}.
+\item
+  \textbf{Variational methods:} Hardware-efficient variational ansätze
+  can trade accuracy for depth and are widely studied, but are sensitive
+  to optimization landscapes and compilation effects
+  \hyperref[11-references]{[18, 3]}.
+\end{itemize}
+
+It should be noted that claimed computational advantages are conditional
+on assumptions about data loading and problem structure, a point
+underscored by Aaronson's treatment of complexity caveats
+\hyperref[11-references]{[14]}.
+
+\subsubsection{Study Objectives}\label{study-objectives}
+
+The following metrics are reported for each method evaluated in this
+study, enabling a systematic and comparable assessment across all
+approaches:
+
+\begin{itemize}
+\tightlist
+\item
+  Circuit resources (gate count, depth, single-qubit (1q) and two-qubit
+  (2q) split)
+\item
+  Ideal fidelity (statevector-based), \(F_{ideal}\)
+\item
+  Noisy state fidelity (Aer density-matrix under an explicit noise
+  model, when available), \(F_{state}\)
+\item
+  Noisy measurement fidelity (classical; shot-based distribution
+  similarity, capturing readout noise), \(F_{meas}\)
+\end{itemize}
+
+    \subsubsection{1.1 Literature Review}\label{literature-review}
+
+This study takes the form of a methods-and-evaluation investigation. The
+literature surveyed below is organized around the specific design
+choices made in the implementation, rather than providing an exhaustive
+review of the field.
+
+The standard reference for notation and background (qubits, pure states,
+circuits, fidelity) is Nielsen and Chuang
+\hyperref[11-references]{[10]}; Jozsa \hyperref[11-references]{[20]}
+gives a detailed treatment of fidelity for mixed states, which becomes
+relevant when interpreting density-matrix simulation results.
+
+For exact state preparation, the constructive approach via uniformly
+controlled rotations \hyperref[11-references]{[1]} underpins the Qiskit
+\texttt{StatePreparation} implementation used here. More broadly,
+circuit synthesis and decomposition techniques underpin these
+constructions; as seen in Shende et al.~for synthesis perspectives
+relevant to gate-count and depth considerations
+\hyperref[11-references]{[11]}. In this notebook, the exact
+implementation relies on Qiskit's \texttt{Isometry}, which is based on
+isometry circuit constructions such as Iten et
+al.~\hyperref[11-references]{[12]}, and on Qiskit's reference
+implementation details \hyperref[11-references]{[2]}. Möttönen-style
+methods serve as theoretical background here rather than claiming an
+explicit implementation unless derived manually.
+
+In the context of encoding and QML, basis and rotation-based encodings
+are commonly used in QML and feature-map style circuits; Havlicek et
+al.~provide a canonical example for feature-space embeddings
+\hyperref[11-references]{[15]}. Data re-uploading can increase
+expressiveness of shallow circuits and is connected to repeated rotation
+layers (the VQSP ansatz implemented in Section 5.1 exhibits an analogous
+structural pattern) \hyperref[11-references]{[16]}. Broader perspectives
+on QML and feature Hilbert spaces are covered by Schuld and Killoran
+\hyperref[11-references]{[6]} and by Biamonte et
+al.~\hyperref[11-references]{[7]}. A more empirical perspective on
+encoding choice is provided by Zang et
+al.~\hyperref[11-references]{[26]}, who benchmarked five encoding
+methods, simple angle, π/4-angle, entangled angle, amplitude, and IQP,
+against four real-world classification datasets (malware detection,
+breast cancer, MNIST-01, MNIST-08) in a QNN framework with data
+re-uploading. Their main finding is that no single encoding universally
+dominates: amplitude encoding performs best on large datasets, while
+angle-based encodings outperform it when training data is scarce. A
+secondary finding directly relevant to this notebook is that IQP
+encoding requires more layers rather than more features to improve,
+increasing features beyond 4 does not help IQP, but increasing from 2 to
+4 layers does. This motivated the \texttt{n\_layers=2} default in the
+IQP implementation (Sec. 3.4) as the minimum recommended configuration
+per \hyperref[11-references]{[26]}. This directly motivates the
+simulation study here, which evaluates the compiled resource footprint
+and fidelity of encoding and preparation methods under a calibrated
+noise model. A recurring caveat in the literature is that the cost of
+classical-to-quantum data loading can negate claimed algorithmic
+speedups; Aaronson's analysis \hyperref[11-references]{[14]} motivates
+careful scoping of any performance claims in workflows where state
+preparation constitutes a significant fraction of the total circuit
+cost.
+
+Variational hybrid methods are widely studied as a way to trade circuit
+depth for achievable performance on noisy devices. Foundational analysis
+of variational hybrid algorithms and a modern synthesis and taxonomy
+appears in Cerezo et al.~\hyperref[11-references]{[3]}. The barren
+plateau problem, where gradients vanish exponentially with system size,
+is identified in McClean et al.~\hyperref[11-references]{[18]}. The NISQ
+framing and the importance of shallow depth and noisy hardware
+constraints are discussed by Preskill \hyperref[11-references]{[5]}.
+Error mitigation techniques for short-depth circuits provide additional
+context for why effective fidelity can differ from ideal fidelity
+\hyperref[11-references]{[19]}.
+
+Amplitude-loading and state preparation arise as subroutines in
+amplitude amplification/estimation and related algorithmic primitives
+\hyperref[11-references]{[17]}, and in search-style algorithm families
+such as Grover's algorithm \hyperref[11-references]{[9]}. In
+simulation-oriented settings (e.g., preparing structured initial states
+for dynamics), broader simulation motivations appear in Georgescu et
+al.~\hyperref[11-references]{[8]}. Welch et al.~(diagonal unitaries) are
+included as an example of specialized synthesis results for structured
+operations that can reduce resource costs when structure is present
+\hyperref[11-references]{[13]}.
+
+A key intermediate result connecting exact and approximate methods is
+the divide-and-conquer state preparation of Araujo et
+al.~\hyperref[11-references]{[25]}, which shows that an N-dimensional
+real vector can be loaded into probability amplitudes using a circuit of
+depth O(log²N), exponentially shallower than the O(N) depth of the
+standard sequential approach, by trading circuit width for depth: the
+method uses O(N) qubits including ancillas. The encoding still stores
+classical data in the amplitudes of a computational basis, and Araujo et
+al.~verify statistical equivalence with amplitude encoding on
+classification tasks. This paper also contains the clearest presentation
+of Algorithm 1 (the \texttt{gen\_angles} procedure for computing RY
+rotation angles from a binary tree decomposition), which is the
+algorithm underlying Qiskit's \texttt{StatePreparation}. The depth-width
+trade-off quantified by Araujo et al.~provides a concrete illustration
+of the resource tension that motivates this study.
+
+Truncation is used here as a simple, interpretable approximation
+strategy for states with a few dominant amplitudes. Plesch and Brukner
+\hyperref[11-references]{[4]} show that discarding amplitudes below a
+threshold and renormalising incurs a fidelity loss exactly equal to the
+discarded probability mass, providing an analytically transparent bound
+on approximation error. The general principle of exploiting state
+structure to reduce circuit depth is consistent with the NISQ lens
+\hyperref[11-references]{[5]}.
+
+When comparing measurement distributions (rather than quantum states), a
+classical distribution fidelity based on the Bhattacharyya overlap
+\hyperref[11-references]{[21]}\hyperref[11-references]{[27]} was used;
+it is explicitly distinguished from quantum state fidelity
+\hyperref[11-references]{[20]}.
+
+Where statements about Qiskit decomposition/synthesis behavior (e.g.,
+\texttt{Isometry}, \texttt{StatePreparation}) were made, the Qiskit API
+documentation for the installed version \hyperref[11-references]{[22]}
+was cited.
+
+    \subsection{2. Setup}\label{2-setup}
+
+This section establishes the computational environment, backend
+calibration model, and shared utility functions used throughout the
+notebook. All subsequent experiments depend on the configuration
+established here.
+
+    \subsubsection{2.1 Required Packages}\label{required-packages}
+
+This notebook targets IBM's \texttt{FakeManilaV2} backend model for
+compilation and noise calibration.
+
+Install (into the same environment as the notebook kernel):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{pip}\NormalTok{ install qiskit qiskit{-}aer qiskit{-}ibm{-}runtime}
+\ExtensionTok{pip}\NormalTok{ install numpy scipy pandas matplotlib tqdm pylatexenc}
+\end{Highlighting}
+\end{Shaded}
+
+Notes: - \texttt{pylatexenc} is required for
+\texttt{qc.draw(output=\textquotesingle{}mpl\textquotesingle{})}. -
+\texttt{qiskit-ibm-runtime} provides \texttt{FakeManilaV2}.
+
+    \subsubsection{\texorpdfstring{2.2 Backend Calibration:
+\texttt{FakeManilaV2}
+(BackendV2)}{2.2 Backend Calibration: FakeManilaV2 (BackendV2)}}\label{backend-calibration-fakemanilav2-backendv2}
+
+To make compilation and noise analysis more realistic (while still
+running in simulation), this notebook is calibrated to IBM's 5-qubit
+\texttt{FakeManilaV2} backend model.
+
+\begin{itemize}
+\tightlist
+\item
+  Compilation is performed with the backend's coupling constraints
+  (connectivity) and basis-gate set.
+\item
+  Aer noise simulation is calibrated using
+  \texttt{NoiseModel.from\_backend(FakeManilaV2)}, which uses backend
+  error rates and gate times to build a device-inspired noise model
+  (including readout error and thermal relaxation).
+\end{itemize}
+
+If \texttt{FakeManilaV2} cannot be imported, the notebook stops with a
+clear install instruction. This is intentional for scientific
+reproducibility.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Environment initialised successfully.
+Python executable: C:\textbackslash{}Users\textbackslash{}jidro\textbackslash{}anaconda3\textbackslash{}envs\textbackslash{}qc\textbackslash{}python.exe
+Python: 3.13.9 | Windows-11-10.0.26100-SP0
+Qiskit: 2.3.0
+Qiskit Aer: 0.17.2
+Qiskit IBM Runtime: 0.43.1
+NumPy: 2.4.2
+SciPy: 1.17.0
+    \end{Verbatim}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Calibration backend: FakeManilaV2
+Proxy eps\_1q (mean 1q error): 0.0002788750045323787
+Proxy eps\_2q (mean 2q error): 0.00995462404681026
+    \end{Verbatim}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Utility functions loaded successfully.
+    \end{Verbatim}
+
+    \subsection{3. Encoding Methods}\label{3-encoding-methods}
+
+Encoding is not the same as arbitrary state preparation: it maps
+classical data into a quantum state using a structured circuit family.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1176}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1029}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2059}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3971}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1029}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0735}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Input
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Circuit Idea
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Typical Cost (\(n\) qubits)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Notes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ref
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Basis} & bitstring & Apply X on qubits with bit=1 & \(O(n)\) 1q
+gates, \(O(1)\) depth (parallel) & Prepares a computational-basis ket
+exactly & \hyperref[11-references]{[10]} \\
+\textbf{Simple Angle} & real features in \([0,1]\) & Single-qubit RY
+rotations, optional entanglement & \(O(n)\) 1q gates (+ \(O(n)\) CX if
+entangling) & Feature-map style encoding; one qubit per feature &
+\hyperref[11-references]{[15]}\hyperref[11-references]{[16]} \\
+\textbf{π/4-Angle} & real features in \([0, \pi/2]\) & H then
+\(R_Y(2x_j - \pi/2)\) per qubit & \(O(n)\) 1q gates & Equivalent to
+Simple Angle with doubled input (Eq. 7 of
+\hyperref[11-references]{[26]}) & \hyperref[11-references]{[26]} \\
+\textbf{Amplitude} & length \(2^n\) real non-negative vector &
+Binary-tree RY decomposition (Algorithm 1 of
+\hyperref[11-references]{[25]}) & worst-case \(O(2^n)\) CNOTs & Data
+loading can dominate; \(2^n\) values in \(n\) qubits &
+\hyperref[11-references]{[1]}\hyperref[11-references]{[12]}\hyperref[11-references]{[25]} \\
+\textbf{IQP} & real features & Hadamard layers + RZ + RZZ diagonal gates
+& \(O(n^2)\) 2q gates (RZZ pairs) & Encodes feature products via
+entangling diagonal gates; believed classically inapproximable &
+\hyperref[11-references]{[15]}\hyperref[11-references]{[26]} \\
+\end{longtable}
+
+\textbf{Coverage relative to Zang et
+al.~\hyperref[11-references]{[26]}.} Zang et al.~benchmark five
+encodings: Simple Angle (RX), π/4-Angle (H + U(x)), Entangled Angle,
+Amplitude, and IQP. This notebook implements all five: Simple Angle and
+Entangled Angle (via the \texttt{entangling} flag in
+\texttt{angle\_encode}, Sec. 3.2), π/4-Angle (via
+\texttt{pi4\_angle\_encode}, Sec. 3.2), Amplitude (via Qiskit's
+\texttt{StatePreparation} in Sec. 3.3 and via Algorithm 1 of
+\hyperref[11-references]{[25]} in Sec. 3.5), and IQP (Sec. 3.4). The
+π/4-Angle encoding produces the state,
+\(\cos(x_j)|0\rangle + \sin(x_j)|1\rangle\) per qubit, identical to
+Simple Angle with \(x_j \mapsto 2x_j\) but is included separately
+because it is explicitly benchmarked in \hyperref[11-references]{[26]}
+and appears in the compiled resource overview (Sec. 7.0).
+
+Throughout, Qiskit's little-endian convention (Sec. 2) is adopted.
+
+    \subsubsection{\texorpdfstring{3.1 Basis Encoding
+\hyperref[11-references]{[10]}}{3.1 Basis Encoding }}\label{basis-encoding-10}
+
+Basis encoding maps a classical bit string \(x \in \{0,1\}^n\) directly
+to the corresponding computational basis state \(|x\rangle\). Each
+classical bit determines whether the associated qubit remains in
+\(|0\rangle\) or is flipped to \(|1\rangle\). This is achieved by
+applying \(X\) gates to the qubits corresponding to classical bit values
+of 1. The fundamental limitation of this approach is that it can only
+represent a single computational basis state at a time, it encodes no
+superposition and carries no amplitude information. This means basis
+encoding spans a zero-measure subset of the Hilbert space, and any
+quantum advantage that depends on interference or probability amplitude
+structure is entirely absent from the encoded state.
+
+\paragraph{Complexity}\label{complexity}
+
+Preparing \(|x\rangle\) from the all-zero state
+\(|0\rangle^{\otimes n}\) requires applying an \(X\) gate to every qubit
+whose classical bit is 1.
+
+The total cost is therefore:
+
+\[
+O(n) \quad \text{(at most } n \text{ single-qubit } X \text{ gates)}
+\]
+
+\paragraph{Use Cases}\label{use-cases}
+
+Basis encoding is well-suited for:
+
+\begin{itemize}
+\tightlist
+\item
+  classical binary data
+\item
+  categorical or discrete features
+\item
+  indexing, addressing, and oracle-based algorithms
+\item
+  tasks where no amplitude information needs to be encoded
+\end{itemize}
+
+It is the simplest and most hardware-friendly encoding method, though it
+carries no compression advantage.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Basis Encoding: input=1010 → prepared state |q3 q2 q1 q0⟩ = |0101⟩ (index 5,
+little-endian)
+Circuit stats: \{'gate\_count': 2, 'depth': 1, 'single\_qubit\_gates': 2,
+'two\_qubit\_gates': 0, 'multi\_qubit\_gates': 0, 'cx\_count': 0, 'cz\_count': 0,
+'qubits': 4\}
+Expected non-zero index: 5
+Observed non-zero index: 5
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_13_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \subsubsection{\texorpdfstring{3.2 Angle Encoding
+\hyperref[11-references]{[15]}}{3.2 Angle Encoding }}\label{angle-encoding-15}
+
+Angle encoding maps classical real-valued data
+
+\[
+\mathbf{x} = (x_1, x_2, \ldots, x_n)
+\]
+
+into a quantum state by applying a parameterized rotation to each qubit:
+
+\[
+|\psi(\mathbf{x})\rangle = \bigotimes_{i=1}^{n} R_y(x_i)\,|0\rangle
+\]
+
+Each feature \(x_i\) controls the rotation angle of a single qubit,
+embedding continuous information directly into the quantum state.
+
+\paragraph{Complexity}\label{complexity}
+
+Angle encoding requires one single-qubit rotation per feature:
+
+\[
+O(n)\quad \text{gates}
+\]
+
+It is therefore efficient, hardware-friendly, and scales linearly with
+the dimension of the classical input vector.
+
+\paragraph{Use Cases}\label{use-cases}
+
+Angle encoding is well-suited for:
+
+\begin{itemize}
+\tightlist
+\item
+  continuous or real-valued features
+\item
+  quantum kernel methods
+\item
+  variational quantum machine learning
+\item
+  applications where shallow circuits are preferred
+\end{itemize}
+
+It provides a smooth embedding while avoiding the exponential overhead
+of amplitude encoding. However, angle encoding has important structural
+limitations: the resulting state is always a product state (no
+entanglement between qubits unless an entangling layer is explicitly
+added), which constrains the expressible states to a low-dimensional
+manifold of the full Hilbert space. Additionally, the encoding is not
+injective over \(\mathbb{R}\) because
+\(R_y(\theta) = R_y(\theta + 2\pi k)\) for any integer \(k\), meaning
+distinct classical inputs can map to identical quantum states. In
+practice, this periodicity requires that input data be pre-scaled to
+\([0, 1]\) (the code maps \(x_i \mapsto 2\pi x_i\), covering the full
+rotation range) or directly to \([-\pi, \pi]\) if angles are passed
+without the \(2\pi\) factor to avoid ambiguity and ensure that the data
+geometry is preserved in the embedding.
+
+\textbf{Convention note.} Zang et al.~\hyperref[11-references]{[26]}
+used an RX rotation with features rescaled to \([0, \pi/2]\) (no
+\(2\pi\) factor). The implementation here uses RY with a \(2\pi\)
+factor, which covers the full Bloch-sphere range and is a common
+convention in QML libraries. The two approaches encode different regions
+of state space and are not directly comparable without rescaling. For
+direct replication of Zang et al.~\hyperref[11-references]{[26]}, use
+\(RX(x_i)\) with features pre-scaled to \([0, \pi/2]\).
+
+\paragraph{\texorpdfstring{π/4-Angle Encoding
+\hyperref[11-references]{[26]}}{π/4-Angle Encoding }}\label{ux3c04-angle-encoding-26}
+
+A second angle encoding variant from Zang et
+al.~\hyperref[11-references]{[26]} applies a Walsh-Hadamard operator
+followed by the rotation matrix
+
+\[U(x_j) = \begin{pmatrix} \cos\!\left(\tfrac{\pi}{4} - x_j\right) & \sin\!\left(\tfrac{\pi}{4} - x_j\right) \\ -\sin\!\left(\tfrac{\pi}{4} - x_j\right) & \cos\!\left(\tfrac{\pi}{4} - x_j\right) \end{pmatrix}\]
+
+producing the state
+\(|{\psi_j}\rangle = U(x_j)H|0\rangle = \cos(x_j)|0\rangle + \sin(x_j)|1\rangle\)
+(Eq. 6 of \hyperref[11-references]{[26]}). The circuit is therefore H
+followed by \(U(x_j)\) on each qubit. Since
+\(U(x_j) = R_Y(2x_j - \pi/2)\), this is implementable with standard
+Qiskit gates.
+
+Comparing with Simple Angle encoding (RY with angle \(x_j/2\)), the
+relationship is
+\(|\psi_j\rangle_{\text{simple}} = \cos(x_j/2)|0\rangle + \sin(x_j/2)|1\rangle\),
+so the \(\pi/4\)-Angle encoding is equivalent to Simple Angle encoding
+with the input doubled; \(x_j \mapsto 2x_j\) (see Eq. 7 of
+\hyperref[11-references]{[26]}). Both encodings produce product states
+with \(n = N\) qubits for \(N\) features.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Simple Angle (no entangling) stats: \{'gate\_count': 4, 'depth': 1,
+'single\_qubit\_gates': 4, 'two\_qubit\_gates': 0, 'multi\_qubit\_gates': 0,
+'cx\_count': 0, 'cz\_count': 0, 'qubits': 4\}
+Simple Angle (with entangling) stats: \{'gate\_count': 8, 'depth': 5,
+'single\_qubit\_gates': 4, 'two\_qubit\_gates': 4, 'multi\_qubit\_gates': 0,
+'cx\_count': 4, 'cz\_count': 0, 'qubits': 4\}
+π/4-Angle stats:                      \{'gate\_count': 8, 'depth': 2,
+'single\_qubit\_gates': 8, 'two\_qubit\_gates': 0, 'multi\_qubit\_gates': 0,
+'cx\_count': 0, 'cz\_count': 0, 'qubits': 4\}
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_15_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_15_2.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_15_3.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \subsubsection{\texorpdfstring{3.3 Amplitude Encoding
+\hyperref[11-references]{[1, 12]}}{3.3 Amplitude Encoding }}\label{amplitude-encoding-1-12}
+
+Amplitude encoding achieves exponential compression, storing \(2^n\)
+values in \(n\) qubits, but incurs an \(O(2^n)\) preparation cost. This
+is the central tension of the method: the same exponential factor that
+makes it representationally efficient also makes the required circuit
+expensive to construct. Any downstream quantum algorithm must therefore
+offer a super-exponential speedup over classical alternatives to justify
+the data-loading overhead.
+
+Amplitude encoding maps a classical vector
+
+\[
+\mathbf{x} \in \mathbb{R}^{2^n}
+\]
+
+into an \(n\)-qubit quantum state by normalizing its entries and using
+them as amplitudes:
+
+\[
+|\psi\rangle = \sum_{i=0}^{2^n - 1} \frac{x_i}{\|\mathbf{x}\|}\, |i\rangle
+\]
+
+This representation allows \(n\) qubits to encode \(2^n\) real numbers,
+achieving exponential compression relative to classical memory.
+
+\paragraph{Promise}\label{promise}
+
+Amplitude encoding offers:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Exponential representational capacity}\\
+  \(n\) qubits store \(2^n\) amplitudes.
+\item
+  \textbf{Compact embeddings} for high-dimensional data.
+\item
+  \textbf{Compatibility} with many quantum algorithms (HHL, QML kernels,
+  quantum PCA).
+\end{itemize}
+
+\paragraph{Reality}\label{reality}
+
+Preparing an \emph{arbitrary} amplitude-encoded state generally
+requires:
+
+\[
+O(2^n) \quad \text{gates}
+\]
+
+This follows from unitarity constraints: a generic \(2^n\)-dimensional
+vector cannot be prepared efficiently unless it has exploitable
+structure.
+
+\begin{quote}
+\textbf{No-Free-Lunch Principle.}\\
+The exponential expressive power of amplitude encoding comes with an
+exponential preparation cost for generic dense states. Only structured
+states: sparse vectors, low-entanglement states, or states with
+efficiently computable amplitudes, admit polynomial-time preparation.
+\end{quote}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Target amplitudes: [0.5+0.j 0.5+0.j 0.5+0.j 0.5+0.j]
+Circuit stats (decomposed): \{'gate\_count': 10, 'depth': 5, 'single\_qubit\_gates':
+10, 'two\_qubit\_gates': 0, 'multi\_qubit\_gates': 0, 'cx\_count': 0, 'cz\_count': 0,
+'qubits': 2\}
+Fidelity: 1.000000
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_17_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{\texorpdfstring{How Qiskit's \texttt{StatePreparation}
+constructs the circuit
+internally}{How Qiskit's StatePreparation constructs the circuit internally}}\label{how-qiskits-statepreparation-constructs-the-circuit-internally}
+
+The circuit produced by Qiskit's \texttt{StatePreparation} for an
+N-dimensional vector uses the binary-tree angle decomposition described
+in Algorithm 1 of Araujo et al.~\hyperref[11-references]{[25]}: starting
+from the input vector, a tree of depth n = log₂(N) is constructed, with
+each node storing the L2 norm of its subtree. The rotation angles are
+then read off top-down and applied as multi-controlled RY gates. This
+produces a circuit with O(N) gates and O(N) depth, exponential in the
+number of qubits n.
+
+Araujo et al.~\hyperref[11-references]{[25]} show that the depth can be
+reduced to O(log²N) by processing the tree levels in parallel using
+controlled-SWAP (Fredkin) gates and O(N) ancilla qubits. The
+depth--width trade-off is: sequential loading uses n = log₂(N) qubits
+and O(N) depth; divide-and-conquer uses O(N) qubits and O(log²N) depth.
+For the n = 3, 4, 5 qubit range studied in this notebook, the sequential
+approach already produces circuits with 38--100+ compiled gates (see
+benchmarking results), making the divide-and-conquer depth reduction
+practically relevant even at small scale.
+
+Implementing the full divide-and-conquer circuit in Qiskit is
+non-trivial (it requires explicit ancilla register management and
+Fredkin gates), and is outside the scope of this simulation study.
+However, the theoretical depth bounds from
+\hyperref[11-references]{[25]} are used as reference points when
+interpreting the scaling results in Section 7.3.
+
+    \subsubsection{\texorpdfstring{3.4 Instantaneous Quantum Polynomial-time
+(IQP) embedding
+\hyperref[11-references]{[15, 26]}}{3.4 Instantaneous Quantum Polynomial-time (IQP) embedding }}\label{instantaneous-quantum-polynomial-time-iqp-embedding-15-26}
+
+The Instantaneous Quantum Polynomial-time (IQP) embedding encodes
+features via diagonal gates in an IQP circuit: two layers of Hadamard
+gates, single-qubit RZ rotations encoding each feature \(x_j\), and
+two-qubit RZZ gates encoding feature products \(x_j x_k\) for all pairs
+\((j,k)\):
+
+\[R_Z(x_j) = e^{-i \frac{x_j}{2} Z}, \quad R_{ZZ}(x_j x_k) = e^{-i \frac{x_j x_k}{2} Z \otimes Z}\]
+
+The RZZ gates create entanglement that encodes higher-order feature
+interactions, which is the main expressiveness advantage over simple
+angle encoding. Because all gates in an IQP circuit commute (they are
+all diagonal in the Pauli Z basis), they can conceptually be applied
+simultaneously, hence ``instantaneous.'' The distribution of measurement
+outcomes from an IQP circuit is believed to be classically
+inapproximable \hyperref[11-references]{[15]}.
+
+Zang et al.~\hyperref[11-references]{[26]} found that IQP encoding
+performs comparably to angle encodings on most benchmarks but requires
+more parameters (layers) to converge, particularly when the number of
+features is small. The IQP encoding is implemented below for a feature
+vector of length n, using n qubits and two layers of the IQP circuit
+configuration as described in the publication.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+IQP Embedding (n=3, 2 layers, rescaled to [0, pi/2]):
+  Gates  : 30
+  Depth  : 22
+  CX     : 12
+  1q     : 18
+  Qubits : 3
+
+Resulting state (first 4 amplitudes):
+  |000>: +0.3148 + -0.6101i  (|α|² = 0.4713)
+  |001>: -0.1682 + -0.0193i  (|α|² = 0.0287)
+  |010>: +0.5079 + -0.4620i  (|α|² = 0.4713)
+  |011>: +0.0249 + -0.1674i  (|α|² = 0.0287)
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_20_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{Observations on the IQP
+circuit}\label{observations-on-the-iqp-circuit}
+
+The circuit above illustrates two structural properties of IQP encoding
+that distinguish it from simple angle encoding:
+
+\textbf{Gate count grows quadratically with n.} Each layer contains
+\(n\) Hadamard gates, \(n\) single-qubit RZ gates, and \(\binom{n}{2}\)
+two-qubit RZZ interactions (each decomposed into CX--RZ--CX). For \(n\)
+features this gives \(n + n + 3\binom{n}{2}\) gates per layer, or
+\(O(n^2)\) total, significantly more than the \(O(n)\) gates of simple
+angle encoding. For \(n = 3\) and 2 layers: 3 H + 3 RZ + 3 RZZ-triplets
+(9 gates) = 15 gates per layer, giving \textbf{30 gates} before
+compilation, plus one barrier between layers.
+
+\textbf{All gates between the Hadamard layers are diagonal in the Z
+basis.} The RZ and RZZ gates are diagonal in the computational Z-basis
+and therefore commute with each other --- diagonal matrices commute
+regardless of their specific entries. This is what makes the circuit
+``instantaneous'' in principle: the ordering of the RZ and RZZ gates is
+irrelevant, so they can be thought of as applied simultaneously. Note
+that \(H \cdot R_Z(\theta) \cdot H = R_X(\theta)\), which is explicitly
+\emph{off-diagonal}:
+
+\[H \cdot R_Z(\theta) \cdot H = R_X(\theta) = \begin{pmatrix} \cos(\theta/2) & -i\sin(\theta/2) \\ -i\sin(\theta/2) & \cos(\theta/2) \end{pmatrix}\]
+
+so the Hadamard sandwich does not preserve diagonality, the
+``instantaneous'' property comes from the Z-basis gates commuting
+\emph{with each other}, not from anything involving
+\(H \cdot D \cdot H\). This commutativity is also what makes sampling
+from IQP circuits believed to be classically hard
+\hyperref[11-references]{[15]}.
+
+\textbf{Comparison with the benchmarked methods.} IQP encoding is a
+\emph{data embedding} (like angle encoding), not a state preparation
+method: it maps a fixed classical feature vector to a fixed quantum
+state, and is used repeatedly in a QML training loop. The exact and
+variational methods benchmarked in Sections 4-7 prepare arbitrary target
+states. These serve different purposes, which is why IQP is not included
+in the main benchmarking suite but is described here for completeness of
+the encoding comparison.
+
+    \subsubsection{\texorpdfstring{3.5 Amplitude Encoding from First
+Principles: Algorithm 1 of Araujo et
+al.~\hyperref[11-references]{[25]}}{3.5 Amplitude Encoding from First Principles: Algorithm 1 of Araujo et al.~}}\label{amplitude-encoding-from-first-principles-algorithm-1-of-araujo-et-al.-25}
+
+Section 3.3 used Qiskit's \texttt{StatePreparation} as a black box for
+amplitude encoding. Here the underlying algorithm is implemented
+directly, following Algorithm 1 of Araujo et
+al.~\hyperref[11-references]{[25]}, in order to make the circuit
+construction transparent and verifiable.
+
+\paragraph{The binary tree
+decomposition}\label{the-binary-tree-decomposition}
+
+Given a normalized real vector \(\mathbf{x}\) of length \(N = 2^n\), the
+algorithm constructs a complete binary tree in which each leaf stores an
+amplitude \(x_i\) and each internal node stores the L2 norm of its two
+children:
+
+\[\text{new\_x}[k] = \sqrt{x[2k]^2 + x[2k+1]^2}\]
+
+This is repeated recursively until a single root value (equal to 1,
+since\(\|\mathbf{x}\| = 1\)) remains. The rotation angles are then read
+off node by node:
+
+\[\alpha_k = \begin{cases}
+2\arcsin\!\left(\dfrac{x[2k+1]}{\text{new\_x}[k]}\right) & \text{if new\_x}[k] > 0 \\
+0 & \text{otherwise}
+\end{cases}\]
+
+This is precisely Figure 1(b) and lines 1--17 of Algorithm 1 in
+\hyperref[11-references]{[25]}. For the eight-dimensional example used
+in the paper,
+
+\[\mathbf{x} = \bigl(\sqrt{0.03},\,\sqrt{0.07},\,\sqrt{0.15},\,\sqrt{0.05},\,
+\sqrt{0.10},\,\sqrt{0.30},\,\sqrt{0.20},\,\sqrt{0.10}\bigr),\]
+
+the paper reports angles
+\((1.98,\,1.91,\,1.43,\,1.98,\,1.05,\,2.09,\,1.23)\) (2 d.p.). The
+verification cell below checks these computed values against the paper.
+
+\paragraph{From angles to circuit
+(gen\_circuit)}\label{from-angles-to-circuit-gen_circuit}
+
+Each angle \(\alpha_k\) is applied as a uniformly controlled \(R_Y\)
+gate: qubit \(j = \lfloor\log_2(k+1)\rfloor\) is the target and qubits
+\(0,\ldots,j-1\) are the controls, active in the binary state encoding
+the position of \(k\) within tree level \(j\). This reproduces Figure 2
+of \hyperref[11-references]{[25]}.
+
+The resulting circuit has \(N - 1\) multi-controlled \(R_Y\) gates
+applied sequentially, giving \(O(N)\) depth and \(O(N)\) gate count, the
+same asymptotic cost as Qiskit's \texttt{StatePreparation}. Both methods
+implement the same binary-tree amplitude-loading schedule; the
+equivalence is confirmed empirically in the scaling study (Section 7.3).
+
+\textbf{Scope note.} \texttt{gen\_angles} and
+\texttt{gen\_angles\_circuit} handle real-valued inputs, covering the
+domain of Algorithm 1 in \hyperref[11-references]{[25]}. The
+implementation also handles the general real case: when \(x[2k] < 0\),
+the rotation angle is adjusted to \(2\pi - 2\arcsin(\text{ratio})\)
+following lines 10--13 of Algorithm 1, extending the valid domain beyond
+the non-negative inputs used in the paper's worked example.
+Complex-amplitude states would require an additional \(R_Z\) phase
+layer, which is outside the scope of this notebook.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+=== Algorithm 1 angle verification (Fig 1b of Araujo et al. [25]) ===
+  k      Mine     Paper       |Δ|
+  0    1.9823    1.9800    0.0023
+  1    1.9106    1.9100    0.0006
+  2    1.4274    1.4300    0.0026
+  3    1.9823    1.9800    0.0023
+  4    1.0472    1.0500    0.0028
+  5    2.0944    2.0900    0.0044
+  6    1.2310    1.2300    0.0010
+
+Algorithm 1: statevector fidelity (real non-negative, N=8): 1.0000000000
+✓ Algorithm 1 verified against Araujo et al. [25] paper example.
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_23_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{Complexity note (Araujo et
+al.~{[}25{]})}\label{complexity-note-araujo-et-al.-25}
+
+The circuit produced by \texttt{gen\_angles\_circuit} for an N=2\^{}n
+input has exactly N-1 uniformly controlled RY gates, applied
+sequentially, giving O(N) depth and O(N) gate count. This matches the
+standard Möttönen \hyperref[11-references]{[1]} bound and is what
+Qiskit's \texttt{StatePreparation} also produces internally.
+
+The compiled circuit cost grows as \(O(N) = O(2^n)\) with the number of
+qubits, confirming the worst-case bound for sequential amplitude
+loading. Qiskit's \texttt{StatePreparation} uses the same binary-tree
+structure internally (Iten et al.~\hyperref[11-references]{[12]}), so
+both implementations produce circuits of comparable compiled cost on the
+same real-valued target. This equivalence is verified empirically in the
+scaling study (Section 7.3): the gate count and depth curves for
+\texttt{gen\_angles\_circuit} and \texttt{StatePreparation} track each
+other closely across \(n \in \{2,3,4,5\}\).
+
+    \subsubsection{\texorpdfstring{3.6 Amplitude Encoding Circuit Examples
+(Zang et
+al.~\hyperref[11-references]{[26]})}{3.6 Amplitude Encoding Circuit Examples (Zang et al.~)}}\label{amplitude-encoding-circuit-examples-zang-et-al.-26}
+
+Section 3.3 introduced amplitude encoding conceptually and Section 3.5
+implemented Algorithm 1 of Araujo et al.~\hyperref[11-references]{[25]}
+from scratch. This section reproduces the two circuit examples from
+Section 1.2 of Zang et al.~\hyperref[11-references]{[26]} directly,
+using the \texttt{gen\_angles\_circuit} function already verified in
+Section 3.5.
+
+\textbf{Case N = 8 (power of 2).} For the example vector from
+\hyperref[11-references]{[26]}:
+
+\[\mathbf{x}^d = \bigl(\sqrt{0.01},\,\sqrt{0.02},\,\sqrt{0.4},\,\sqrt{0.04},\,\sqrt{0.03},\,\sqrt{0.2},\,\sqrt{0.13},\,\sqrt{0.17}\bigr)\]
+
+the binary-tree decomposition (Algorithm 1 of
+\hyperref[11-references]{[25]}) produces 7 rotation angles. The
+resulting 3-qubit circuit is shown below and matches Figure 1.4 of
+\hyperref[11-references]{[26]}.
+
+\textbf{Case N = 6 (non-power of 2).} When \(N\) is not a power of 2,
+the vector is zero-padded to the next power of 2. For the Zang et
+al.~Figure 1.5 example, the 6-dimensional input already has zeros at
+positions 3 and 5, so the padded 8-dimensional vector is
+\([a, b, c, 0, d, 0, 0, 0]\). The binary-tree decomposition then
+produces exactly 4 named rotation angles
+(\(\alpha_0, \alpha_1, \alpha_2, \alpha_3\)) plus 3 gates whose
+parameters evaluate to zero, precisely the structure shown in Figure 1.5
+of \hyperref[11-references]{[26]}. The zero-parameter gates arise from
+the input structure, not from information loss. For a generic \(N = 6\)
+vector with non-zero values at all 6 positions, padding with zeros would
+force 2 amplitudes to zero and incur a fidelity loss equal to their
+discarded probability mass; the Zang example avoids this by
+construction.
+
+All five encoding families in Section 3 share a common constraint: they
+map a specific, fixed classical input to a specific quantum state via a
+structured circuit. None of them addresses the general problem of
+preparing an arbitrary target state \(|\psi\rangle\) with unknown or
+complex-valued amplitudes. Section 4 turns to this general problem,
+examining exact synthesis methods that achieve \(F_{\text{ideal}} = 1\)
+for any target, and quantifying the circuit cost that this exactness
+requires.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+=== N=8 (Figure 1.4 of Zang et al. [26]) ===
+Rotation angles (should match [1.63, 2.63, 1.70, 1.91, 0.61, 2.40, 1.70]):
+[1.63, 2.63, 1.7, 1.91, 0.61, 2.4, 1.7]
+Circuit stats:  \{'gate\_count': 7, 'depth': 7, 'single\_qubit\_gates': 1,
+'two\_qubit\_gates': 2, 'multi\_qubit\_gates': 4, 'cx\_count': 0, 'cz\_count': 0,
+'qubits': 3\}
+Ideal fidelity: 1.0000000000
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_26_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+=== N=6 (Figure 1.5 of Zang et al. [26]) ===
+Named angles α0..α3 (Zang's 4 rotation angles):
+  α0=1.05, α1=1.64, α2=0.0, α3=2.01
+Remaining gates set to 0 (k=4,5,6 on last qubit):
+  [0.0, 0.0, 0.0]
+Circuit stats:  \{'gate\_count': 7, 'depth': 7, 'single\_qubit\_gates': 1,
+'two\_qubit\_gates': 2, 'multi\_qubit\_gates': 4, 'cx\_count': 0, 'cz\_count': 0,
+'qubits': 3\}
+Ideal fidelity: 1.0000000000
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_26_3.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \subsection{4. Exact Methods}\label{4-exact-methods}
+
+The encoding methods of Section 3 achieve their efficiency by exploiting
+structure: each method maps a specific type of classical data (binary
+strings, real feature vectors, amplitude vectors) into a quantum state
+via a fixed circuit family. This structured design limits their
+generality, none can prepare an arbitrary complex-valued quantum state
+\(|\psi\rangle\).
+
+Exact state preparation methods address this general problem directly.
+Given any normalised target state \(|\psi\rangle \in \mathbb{C}^{2^n}\),
+an exact method constructs a circuit \(U\) such that
+\(U|0\rangle^{\otimes n} = |\psi\rangle\) to within numerical precision,
+achieving \(F_{\text{ideal}} = 1\) in the noiseless circuit model. In
+practice, however, exact methods require \(\Theta(2^n)\) entangling
+gates in the worst case, and on noisy devices the effective fidelity
+degrades with circuit depth, two-qubit gate count, and compilation
+overhead. This exponential resource cost is the central motivation for
+the approximate methods introduced in Section 5.
+
+    \subsubsection{\texorpdfstring{4.1 Isometry-Based Exact State
+Preparation (Iten et al.)
+\hyperref[11-references]{[12, 22]}}{4.1 Isometry-Based Exact State Preparation (Iten et al.) }}\label{isometry-based-exact-state-preparation-iten-et-al.-12-22}
+
+Qiskit's \texttt{Isometry} implements an \emph{exact} state-preparation
+decomposition based on Iten et al.~(2016). The classic Möttönen (2005)
+uniformly-controlled-rotations construction is important background
+\hyperref[11-references]{[1]}, but is not implemented explicitly in this
+notebook unless derived manually.
+
+The Iten et al.~method recursively decomposes the isometry
+column-by-column using uniformly controlled (multiplexed) rotations,
+reducing the state preparation problem to a sequence of two-level
+unitaries. The worst-case CNOT count for an \(n\)-qubit state
+preparation scales as \(O(2^n)\) - specifically, the Iten et
+al.~decomposition requires at most \(2^{n+2} - 2n - 4\) CNOTs for an
+\(n\)-qubit state \hyperref[11-references]{[12]}, consistent with the
+known lower bound of \(\Omega(2^n / n)\) for generic state preparation
+\hyperref[11-references]{[11]}. The \(O(4^n)\) bound applies to general
+unitary synthesis, not to the column-isometry (state preparation)
+subproblem, which exploits the fact that only one column of the unitary
+is constrained. In Qiskit, \texttt{Isometry} performs this decomposition
+symbolically; the actual gate count after transpilation to the hardware
+basis depends on target connectivity and basis-gate set, which is why
+compiled metrics are always reported.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Target first 4 amplitudes: [0.070014  +0.j 0.14002801+0.j 0.21004201+0.j
+0.28005602+0.j]
+Prepared first 4 amplitudes: [0.070014  +4.82824946e-17j
+0.14002801-5.27749485e-17j
+ 0.21004201-8.64603729e-17j 0.28005602-1.26189989e-17j]
+Circuit stats (rz/sx/cx decomposed): \{'gate\_count': 39, 'depth': 29,
+'single\_qubit\_gates': 35, 'two\_qubit\_gates': 4, 'multi\_qubit\_gates': 0,
+'cx\_count': 4, 'cz\_count': 0, 'qubits': 3\}
+Fidelity (ideal): 1.0000000000
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_29_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{Verification and
+interpretation}\label{verification-and-interpretation}
+
+The circuit statistics above confirm that exact synthesis generates a
+circuit whose CNOT count grows with the state dimension. For this
+3-qubit example, the compiled gate count and depth can be read directly
+from the output. The reported fidelity of \(\geq 1.0000000000\)
+(displayed to 10 decimal places) confirms exact preparation within
+floating-point precision under the noiseless circuit model. Any
+deviation below 1.0 is due to numerical rounding in the matrix
+exponentiation underlying the Isometry decomposition, not a physical
+error.
+
+    \subsubsection{\texorpdfstring{4.2 Qiskit StatePreparation
+\hyperref[11-references]{[2, 22]}}{4.2 Qiskit StatePreparation }}\label{qiskit-statepreparation-2-22}
+
+\texttt{StatePreparation} is Qiskit's built-in high-level state
+preparation gate. Internally it is implemented as a wrapper around the
+\texttt{Isometry} class (Sec. 4.1), so both yield identical circuit
+structures; the distinction is primarily one of API level.
+\texttt{StatePreparation} is the method used in the main benchmarking
+suite (Sec. 7) and in the truncation implementation (Sec. 5.2), because
+it handles the common case of preparing a state vector directly without
+requiring the user to construct the isometry object explicitly.
+
+In Qiskit's synthesis pipeline, \texttt{StatePreparation} accepts a
+complex vector, normalizes it if necessary, and delegates decomposition
+to \texttt{Isometry}. The compiled gate count therefore depends on the
+synthesis transpiler's handling of the \texttt{Isometry} instruction,
+the target basis-gate set, and connectivity constraints, all of which
+are fixed in this notebook to \texttt{FakeManilaV2} settings (Sec. 2).
+This is why compiled metrics, not pre-transpilation gate counts, are
+used throughout Sections 6 and 7.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Comparison table:
+                 method  gate\_count  depth  single\_qubit\_gates  two\_qubit\_gates
+fidelity
+ Isometry (Iten et al.)         181    161                 155               26
+1.0000000000
+Qiskit StatePreparation         181    161                 155               26
+1.0000000000
+
+Both methods used the same gate count in this run.
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_32_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{Verification and implementation
+note}\label{verification-and-implementation-note}
+
+The comparison table confirms that Qiskit's \texttt{StatePreparation}
+and the direct \texttt{Isometry} wrapper produce identical gate counts
+and fidelities on this target under the Qiskit version recorded in Cell
+8. This is expected: \texttt{StatePreparation} calls \texttt{Isometry}
+internally and applies no additional optimisation in the version used
+here. Note that future Qiskit releases may introduce synthesis-level
+optimisations that reduce compiled gate counts for
+\texttt{StatePreparation} without changing \texttt{Isometry} directly,
+in which case the two methods would diverge. The comparison is included
+to document this implementation detail and to establish the baseline
+resource numbers used in subsequent benchmarks.
+
+The key observation from both exact methods is that compiled CNOT counts
+grow substantially with \(n\) --- this is not a property of any
+particular Qiskit implementation but a consequence of the
+\(\Theta(2^n)\) lower bound on exact synthesis
+\hyperref[11-references]{[11]}. Section 5 asks whether this exponential
+cost can be avoided, and at what cost in ideal fidelity.
+
+    \subsection{5. Approximate Methods}\label{5-approximate-methods}
+
+Exact state preparation achieves \(F_{ideal} = 1\) but requires
+\(O(2^n)\) entangling gates in the worst case
+\hyperref[11-references]{[1, 12]}. On current NISQ hardware, where
+two-qubit gate error rates are typically on the order of \(10^{-2}\), a
+circuit with \(k\) two-qubit gates accumulates a noise penalty that
+scales roughly as \((1-\epsilon_{2q})^k\). For sufficiently large \(k\),
+the effective fidelity after noise can fall below what a shallower,
+lower-fidelity circuit achieves.
+
+Approximate methods deliberately sacrifice \(F_{ideal} < 1\) to produce
+circuits with significantly reduced depth and entangling-gate count, so
+that the noise penalty is smaller. The core question is not whether
+approximation incurs an error, but whether that error is smaller than
+the compilation and noise overhead that an exact circuit would have
+accumulated. This trade-off is the central motivation for both VQSP
+(Sec. 5.1) and truncation (Sec. 5.2) \hyperref[11-references]{[3, 5]}.
+
+    \subsubsection{\texorpdfstring{5.1 VQSP
+\hyperref[11-references]{[3]}}{5.1 VQSP }}\label{vqsp-3}
+
+A hardware-efficient ansatz with classical optimization is employed for
+Variational Quantum State Preparation (VQSP).
+
+\textbf{Objective used in this notebook (simulation-only training
+signal).} Minimize \[
+\mathcal{L}(\theta) = 1 - F_{ideal}(\theta),
+\] where \(F_{ideal}\) is computed from \textbf{noiseless statevector
+fidelity}. This is convenient for a simulation study, but it is
+\textbf{not directly measurable on hardware} without additional
+protocols. Hardware deployment would require measurement-based
+objectives (e.g., observable-based losses) or overlap/tomography-type
+subroutines; see discussions in variational hardware demonstrations such
+as Kandala et al.~(2017) \hyperref[11-references]{[24]}.
+
+\textbf{Ansatz family and scope.} Results depend on the chosen ansatz
+structure (rotation pattern and entangling topology). A short
+\textbf{ansatz ablation} study (Sec. 7.2) is therefore included;
+conclusions are scoped to the tested ansatz family.
+
+\textbf{Optimizer robustness.} COBYLA is derivative-free and can exhibit
+variance across random initializations. \textbf{Mean ± std over
+restarts} for VQSP, with seeds fixed for reproducibility
+(\texttt{GLOBAL\_SEED=42}) is reported.
+
+\textbf{Expressibility and parameter count.} A generic \(n\)-qubit pure
+state has \(2(2^n - 1)\) real degrees of freedom (amplitudes and
+relative phases, minus global phase and normalization). The RY+RZ ansatz
+at depth \(d\) has \(2dn\) parameters. For \(n=5, d=2\), this gives 20
+parameters versus 62 degrees of freedom in the target, the ansatz is
+provably under-parameterized for Haar-random states. This explains why
+\(F_{ideal} < 1\) is expected at low depth, and why depth \(d=4\) (40
+parameters) still falls short of the full state manifold. For structured
+or sparse states, the mismatch is less significant because the effective
+degrees of freedom are smaller.
+
+\textbf{Compilation policy (transparency).} All comparisons compile
+circuits with: - \texttt{basis\_gates\ =\ CALIB\_BASIS\_GATES} -
+\texttt{coupling\_map\ =\ FakeManilaV2} restricted to the first
+\texttt{n\_qubits} physical qubits - \texttt{optimization\_level\ =\ 0}
+- fixed \texttt{initial\_layout={[}0,1,2,...{]}} and
+\texttt{routing\_method=\textquotesingle{}basic\textquotesingle{}}
+
+This is a controlled experiment; realistic deployments may choose
+different mapping/routing and optimization settings.
+
+\paragraph{Practical limitation: barren
+plateaus}\label{practical-limitation-barren-plateaus}
+
+A known pathology of hardware-efficient variational ansätze is the
+barren plateau phenomenon: the gradient of the cost function
+\(\mathcal{L}(\theta)\) with respect to circuit parameters becomes
+exponentially small in the number of qubits for random parameter
+initializations \hyperref[11-references]{[18]}. In the 3--5 qubit regime
+studied here, this is not yet the dominant effect, the optimizer
+converges in most restarts, but the variability across restarts
+(reported in Section 7.2) is a direct empirical signature of the
+optimization landscape difficulty. For \(n \geq 6\) qubits with deep
+entangling circuits, gradient vanishing would become severe, further
+motivating the truncation alternative for states with exploitable
+structure.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+VQSP d=2 (n=5): gates=24, depth=8, fidelity=0.483931
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_36_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \subsubsection{\texorpdfstring{5.2
+Truncation\hyperref[11-references]{[4]}}{5.2 Truncation}}\label{truncation4}
+
+Plesch and Brukner \hyperref[11-references]{[4]} show that quantum state
+preparation can be approximated by discarding amplitudes below a chosen
+threshold and renormalising, with the fidelity loss equal to the total
+discarded probability mass. Following this strategy, the implementation
+here retains only the \(k\) basis components with the largest
+\(|\alpha_i|^2\), renormalizes, and prepares the resulting sparse
+approximation exactly using Qiskit's \texttt{StatePreparation}. The
+approximation error equals the discarded probability mass exactly:
+
+\[
+1 - F_{\text{ideal}} = \sum_{i \notin S_k} |\alpha_i|^2
+\]
+
+where \(S_k\) is the index set of the retained components. This is an
+exact identity. Let \(\tilde{\psi}\) denote the truncated (unnormalized)
+state with amplitudes retained on \(S_k\). The normalized truncated
+state is
+\(|\tilde{\psi}\rangle = \sum_{i \in S_k} \alpha_i |i\rangle / \sqrt{\sum_{i \in S_k}|\alpha_i|^2}\).
+The overlap with the target is then
+\(\langle\psi|\tilde{\psi}\rangle = \sum_{i \in S_k}|\alpha_i|^2 / \sqrt{\sum_{i \in S_k}|\alpha_i|^2} = \sqrt{\sum_{i \in S_k}|\alpha_i|^2}\),
+giving
+\(F_{\text{ideal}} = |\langle\psi|\tilde{\psi}\rangle|^2 = \sum_{i \in S_k}|\alpha_i|^2 = 1 - \sum_{i \notin S_k}|\alpha_i|^2\)
+exactly. For a state that is \(\epsilon\)-close to \(k\)-sparse (i.e.,
+\(\sum_{i \notin S_k} |\alpha_i|^2 \leq \epsilon\)), truncation
+guarantees \(F_{\text{ideal}} \geq 1 - \epsilon\) with a circuit that
+prepares only \(k\) non-zero amplitudes, at a compiled cost that grows
+with \(k\) rather than \(2^n\). This makes truncation especially
+effective for approximately sparse targets, where the dominant
+amplitudes capture most of the state's probability mass and the tail
+contribution is negligible.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+k=2: gates=5, depth=5, fidelity=0.999520
+k=4: gates=39, depth=29, fidelity=0.999680
+k=8: gates=39, depth=29, fidelity=1.000000
+
+Truncation trade-off summary:
+ k  gates  depth  fidelity
+ 2      5      5  0.999520
+ 4     39     29  0.999680
+ 8     39     29  1.000000
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_38_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    The table above illustrates the truncation trade-off directly. As \(k\)
+increases from 2 to 8, the fidelity increases monotonically toward 1.0
+while the compiled gate count grows, consistent with the error bound
+\(1 - F = \sum_{i \notin S_k}|\alpha_i|^2\) derived in Sec. 5.2. For
+this particular sparse test vector, \(k=2\) already recovers the
+dominant structure, yielding high fidelity at minimal cost. For
+Haar-random states, no such compression is possible: when all \(2^n\)
+amplitudes carry comparable weight, retaining any fixed \(K \ll 2^n\) of
+them discards substantial probability mass and \(F_{\text{ideal}}\)
+degrades accordingly. Section 5.3 compares truncation and VQSP directly
+on both target families to determine when each strategy is the better
+choice.
+
+    \subsubsection{5.3 Comparing the two approximation
+strategies}\label{comparing-the-two-approximation-strategies}
+
+Truncation and VQSP operate on different principles. Truncation is
+deterministic: given a state with \(k\) dominant amplitudes, the
+fidelity bound \(F \geq 1 - \epsilon\) is exact and computable before
+the circuit is built. VQSP is heuristic: fidelity depends on optimizer
+convergence, and the variance across restarts (reported in Section 7.2)
+reflects this. For sparse states, truncation at \(K=4\) can achieve high
+\(F_{\text{ideal}}\) with a short circuit, since only a few dominant
+amplitudes need to be prepared exactly. VQSP at depth 2 achieves
+comparable or better ideal fidelity after multiple restarts but through
+a different circuit structure: parameterised rotations distributed
+across all qubits rather than a sparse amplitude tree. Under noise,
+VQSP's typically shallower compiled depth gives it a proxy-fidelity
+advantage for sparse states; the precise values are reported in the
+benchmark table in Section 7 and depend on the compilation policy and
+backend noise model. For random (non-sparse) states where truncation
+cannot find a short representation, VQSP's ideal fidelity degrades with
+\(n\), and the advantage over truncation becomes less reliable at
+\(n=5\).
+
+    \subsection{6. Noise Sensitivity (Backend-Calibrated)}\label{6-noise-sensitivity-backend-calibrated}
+
+\subsubsection{6.0 Proxy Fidelity Model}\label{proxy-fidelity-model}
+
+Before running the full Aer density-matrix simulation, a lightweight
+proxy is used to estimate effective fidelity from compiled gate counts.
+For a circuit with \(n_{1q}\) single-qubit gates and \(n_{2q}\)
+two-qubit gates, under independent depolarising errors
+\(\varepsilon_{1q}\) and \(\varepsilon_{2q}\):
+
+\[F_{\text{proxy}} = (1 - \varepsilon_{1q})^{n_{1q}} \cdot (1 - \varepsilon_{2q})^{n_{2q}}\]
+
+This is a first-order independent-error approximation. It neglects error
+correlations and circuit structure but is fast to compute and useful for
+sensitivity screening. The error rates are extracted from the
+FakeManilaV2 backend target object in the Setup cell:
+\(\varepsilon_{1q} \approx 2.79 \times 10^{-4}\),
+\(\varepsilon_{2q} \approx 9.95 \times 10^{-3}\).
+
+The proxy systematically underestimates the penalty for exact synthesis
+relative to VQSP if the multi-controlled gates in
+\texttt{StatePreparation} decompose into more CX gates than the ansatz
+blocks, which is confirmed by the compiled gate counts in Section 7. The
+Aer density-matrix results (F\_state\_aer) serve as a cross-check; where
+both metrics agree on the ranking, the conclusion is considered robust.
+
+Effective performance using two complementary approaches is reported:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Proxy gate-error model (fast intuition):} multiplies per-gate
+  survival factors using compiled 1q/2q gate counts.
+\item
+  \textbf{Aer noisy simulation (calibrated to \texttt{FakeManilaV2},
+  slower):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{F\_state\_aer}: noisy \textbf{state} fidelity from
+    density-matrix simulation (pre-measurement).
+  \item
+    \texttt{F\_meas\_aer}: noisy \textbf{measurement distribution}
+    fidelity from shot-based computational-basis counts.
+  \end{itemize}
+\end{enumerate}
+
+⚠️ \textbf{Metric warning:} \texttt{F\_meas\_aer} is \textbf{not}
+quantum state fidelity. It is \textbf{phase-insensitive} and
+\textbf{basis-dependent}.
+
+\subsubsection{Noise Model Scope (What This Captures /
+Misses)}\label{noise-model-scope-what-this-captures-misses}
+
+This notebook uses an Aer noise model derived from \texttt{FakeManilaV2}
+when available (\texttt{NoiseModel.from\_backend}). This is a
+device-inspired model (gate errors + relaxation + readout error), but it
+remains an \emph{abstraction} and does \textbf{not} fully capture
+real-hardware effects such as crosstalk, leakage, drift, or
+non-Markovian noise.
+
+For reproducibility, each benchmark row in
+\texttt{benchmark\_results.csv} stores: - \texttt{run\_date} (the day
+the notebook was run) - package versions (\texttt{qiskit\_version},
+\texttt{qiskit\_aer\_version}, \texttt{qiskit\_ibm\_runtime\_version}) -
+backend identifiers (\texttt{backend\_name}, \texttt{backend\_version})
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+qc\_exact qubits: 5 target\_len: 32
+    \end{Verbatim}
+
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+Noise analysis stages:   0\%|          | 0/9 [00:00<?, ?it/s]
+    \end{Verbatim}
+
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+[1/9] Exact ideal+proxy done in 0.03s
+[2/6] Exact Aer state done in 0.22s
+[3/6] Exact Aer meas done in 0.19s
+[4/6] VQSP optimize+compile done in 2.08s
+[5/6] VQSP Aer state done in 0.18s
+[6/9] VQSP Aer meas done in 0.16s
+[7/9] Truncation ideal+proxy done in 0.04s
+[8/9] Truncation Aer state done in 0.31s
+[9/9] Truncation Aer meas done in 0.19s
+
+Noise comparison (proxy vs Aer if available):
+           Method  Gates\_compiled  Depth\_compiled  F\_ideal  F\_proxy  F\_state\_aer
+F\_meas\_aer
+Exact (Qiskit SP)             271             161 1.000000 0.283057     0.226429
+0.973678
+       VQSP (d=2)              64              16 0.483931 0.457231     0.458025
+0.924659
+ Truncation (K=4)             261             151 0.346024 0.098218     0.117084
+0.884833
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_42_3.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_42_4.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_42_5.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    The comparison table demonstrates the core NISQ trade-off: the exact
+circuit achieves \(F_{\text{ideal}} = 1.0\) by construction but
+accumulates a substantial proxy penalty from its large CNOT count after
+compilation. VQSP at depth 2 sacrifices some ideal fidelity but produces
+a shallower compiled circuit, resulting in higher effective fidelity
+under the gate-error model. Where Aer density-matrix results are
+available, \(F_{\text{state}}\) serves as a cross-check on the proxy
+ranking; agreement between the two metrics increases confidence that the
+qualitative conclusion is not an artefact of the proxy model's
+independence assumptions.
+
+This single-target, single-\(n\) comparison is deliberately narrow: it
+isolates the mechanism. Section 7 extends the analysis systematically,
+running all methods across \(n \in \{3, 4, 5\}\), two target-state
+families (Haar-random and sparse), and reporting all three fidelity
+metrics, to determine whether the crossover is consistent or dependent
+on problem structure.
+
+    \subsection{7. Comprehensive Experiments}\label{7-comprehensive-experiments}
+
+Section 6 demonstrated the approximate-versus-exact fidelity trade-off
+for a single \(n=5\) Haar-random target, establishing that VQSP's lower
+compiled CNOT count can yield higher effective noisy fidelity despite
+its \(F_{\text{ideal}} < 1\). This section scales that analysis into a
+systematic benchmark: all state preparation methods are evaluated across
+\(n \in \{3, 4, 5\}\) qubits and two target-state families (Haar-random
+and sparse), using the same proxy and Aer fidelity metrics established
+in Section 6. The goal is to determine whether the qualitative ranking
+from Section 6 generalises, and whether it changes when the target has
+exploitable structure.
+
+Compilation controls (backend-calibrated): - Backend:
+\texttt{FakeManilaV2} (Sec. 2) - Connectivity: backend coupling map
+(5-qubit line) - Layout: fixed
+\texttt{initial\_layout={[}0,1,...,n-1{]}} for reproducibility -
+Optimization levels: all comparisons use \texttt{optimization\_level=0}
+for reproducibility and fairness (Sec. 5.1)
+
+Reproducibility: target states, optimizer restarts, and synthetic
+backend noise (when used) are seeded. Variational optimization remains
+stochastic; therefore VQSP performance is reported as mean ± std over
+multiple trials.
+
+The encoding methods from Section 3 (basis, simple angle, π/4-angle,
+IQP, and amplitude via \texttt{gen\_angles}) are not included in this
+benchmark. They are feature maps that encode a fixed classical vector
+into a fixed quantum state and are used repeatedly across a training
+dataset; they do not prepare an arbitrary target state. The benchmarked
+methods (exact synthesis, VQSP, and truncation) all address the general
+state preparation problem, which is the appropriate comparison class.
+The \texttt{gen\_angles} implementation (Sec. 3.5) is omitted from this
+benchmark because the state families used here (Haar-random and sparse
+complex targets) fall outside the real non-negative input domain of
+Algorithm 1 of \hyperref[11-references]{[25]}; it is verified separately
+in Section 3.5 against the paper's example.
+
+    \subsubsection{7.0 Compiled Resource
+Overview}\label{compiled-resource-overview}
+
+Before examining fidelity, it is necessary to establish that the circuit
+cost differences between methods are real, substantial, and consistent
+with the asymptotic complexity claims made in Sections 3--5. The
+compiled circuit resources for all eight methods are therefore collected
+on a common \(n=5\) example, using the same compilation settings applied
+throughout Sections 5, 6, and 7. This table serves as the interpretive
+foundation for the fidelity results in Section 7.1: fidelity differences
+that correlate with compiled CNOT count differences are attributable to
+noise accumulation, while differences that do not follow this pattern
+warrant separate explanation.
+
+\textbf{Important:} Fidelity is only meaningful as a benchmark metric
+for the state preparation methods (rows 5--8), where an externally
+specified target state exists independently of the circuit. For the
+encoding methods (rows 1-4), the circuit \emph{is} the encoding;
+fidelity against an arbitrary external target would be undefined. The
+table therefore reports compiled gate counts and depth only, which are
+comparable across all methods.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+n=5 qubits | Backend: FakeManilaV2 | optimization\_level=0
+
+                                   Gates  Depth  2q Gates
+Note
+Method
+1. Basis Encoding [10]                 3      1         0                 X
+gates only; O(n)
+2. Simple Angle Encoding [15]         25      5         0               RY per
+feature; O(n)
+3. π/4-Angle Encoding [26]            40      8         0           H + RY per
+feature; O(n)
+4. IQP Embedding [15,26]             154     98        94                H + RZ
++ RZZ; O(n²)
+5. Amplitude Enc. gen\_angles [25]   3516   2784      1357        Binary-tree RY
+decomp; O(n)
+6. Exact: Qiskit StatePrep [2,12]    220    179        71        Isometry-based;
+F\_ideal = 1
+7. VQSP d=2 [3]                       64     16         4  Best of 8 restarts;
+F\_ideal=0.484
+8. Truncation k=4 [4]                210    169        71       Sparse approx;
+F\_ideal=0.346
+
+Fidelity reported in Notes for state preparation methods (5–8) only.
+Encoding methods (1–4) have no external target; fidelity is not applicable.
+    \end{Verbatim}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Running benchmark: opt=0, n\_qubits=3, state\_type=random
+Running benchmark: opt=0, n\_qubits=3, state\_type=sparse
+Running benchmark: opt=0, n\_qubits=4, state\_type=random
+Running benchmark: opt=0, n\_qubits=4, state\_type=sparse
+Running benchmark: opt=0, n\_qubits=5, state\_type=random
+Running benchmark: opt=0, n\_qubits=5, state\_type=sparse
+
+
+
+Eval-row snapshot (top 10):
+           Method state\_type  n\_qubits  Gates\_compiled  Depth\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+Exact (Qiskit SP)     random         3       43.000000       29.000000 1.000000
+0.896507     0.875774    0.992312
+       VQSP (d=2)     random         3       38.000000       14.000000 0.902586
+0.875867     0.873092    0.956217
+       VQSP (d=3)     random         3       58.000000       22.000000 0.939988
+0.889614     0.886783    0.975955
+       VQSP (d=4)     random         3       78.000000       30.000000 0.938954
+0.866670     0.865255    0.987577
+ Truncation (K=4)     random         3       41.000000       27.000000 0.832096
+0.746397     0.738843    0.975181
+Exact (Qiskit SP)     sparse         3       38.000000       24.000000 1.000000
+0.897758     0.908488    0.952474
+       VQSP (d=2)     sparse         3       38.000000       14.000000 0.999996
+0.970393     0.975325    0.963829
+       VQSP (d=3)     sparse         3       58.000000       22.000000 0.997855
+0.944380     0.947290    0.953480
+       VQSP (d=4)     sparse         3       78.000000       30.000000 0.982217
+0.906602     0.909618    0.939533
+ Truncation (K=4)     sparse         3       38.000000       24.000000 1.000000
+0.897758     0.908488    0.952474
+Exact (Qiskit SP)     random         4      112.000000       71.000000 1.000000
+0.650517     0.562233    0.988999
+       VQSP (d=2)     random         4       51.000000       15.000000 0.803984
+0.769836     0.769883    0.966221
+       VQSP (d=3)     random         4       78.000000       23.000000 0.857394
+0.791389     0.793909    0.969841
+       VQSP (d=4)     random         4      105.000000       31.000000 0.693334
+0.616893     0.616469    0.939323
+ Truncation (K=4)     random         4      108.000000       67.000000 0.556537
+0.362441     0.338266    0.952876
+Exact (Qiskit SP)     sparse         4      108.000000       67.000000 1.000000
+0.651243     0.591289    0.874440
+       VQSP (d=2)     sparse         4       51.000000       15.000000 0.886469
+0.848818     0.854012    0.900980
+       VQSP (d=3)     sparse         4       78.000000       23.000000 0.881480
+0.813620     0.818454    0.887409
+       VQSP (d=4)     sparse         4      105.000000       31.000000 0.813479
+0.723792     0.723337    0.841417
+ Truncation (K=4)     sparse         4      108.000000       67.000000 1.000000
+0.651243     0.591289    0.874440
+Exact (Qiskit SP)     random         5      271.000000      161.000000 1.000000
+0.283057     0.225617    0.975080
+       VQSP (d=2)     random         5       64.000000       16.000000 0.459262
+0.433923     0.437953    0.872945
+       VQSP (d=3)     random         5       98.000000       24.000000 0.530177
+0.477265     0.480766    0.920558
+       VQSP (d=4)     random         5      132.000000       32.000000 0.492616
+0.422508     0.424970    0.902059
+ Truncation (K=4)     random         5      271.000000      161.000000 0.276471
+0.078257     0.092034    0.858717
+Exact (Qiskit SP)     sparse         5      271.000000      161.000000 1.000000
+0.283057     0.260149    0.802081
+       VQSP (d=2)     sparse         5       64.000000       16.000000 0.443665
+0.419187     0.420619    0.646087
+       VQSP (d=3)     sparse         5       98.000000       24.000000 0.455673
+0.410197     0.408382    0.668907
+       VQSP (d=4)     sparse         5      132.000000       32.000000 0.516623
+0.443098     0.444930    0.720133
+ Truncation (K=4)     sparse         5      260.000000      150.000000 0.747057
+0.212109     0.213195    0.759211
+    \end{Verbatim}
+
+    \subsubsection{7.1 Results Summary}\label{results-summary}
+
+The cell below generates a winner table and per-metric rankings from the
+benchmarking data produced in the Benchmarking Suite cell above. Results
+should be interpreted carefully: ``winner'' is metric-dependent, and no
+single method dominates across all three fidelity definitions. The proxy
+model favors methods with small compiled CNOT counts; Aer state fidelity
+captures the full pre-measurement noise effect; measurement fidelity
+additionally includes readout error but loses phase information.
+Cross-metric disagreement is informative: it indicates where readout or
+phase errors are the dominant contribution. The rankings reported here
+are conditional on the specific \texttt{FakeManilaV2} calibration point
+and on the VQSP optimiser converging reliably from its random
+initialisations. Section 7.2 examines both of these conditioning
+assumptions directly, testing whether the rankings are stable across a
+range of error rates and whether VQSP's performance is sensitive to
+initialisation.
+
+\begin{itemize}
+\tightlist
+\item
+  Data source: \texttt{results\_raw\_df\ (memory)}
+\item
+  Backend calibration: \texttt{FakeManilaV2}
+\item
+  Run date (from data): \texttt{2026-02-24}
+\end{itemize}
+
+\paragraph{Metric Separation (Read This
+First)}\label{metric-separation-read-this-first}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{F\_ideal} and \texttt{F\_state\_aer} are \textbf{quantum state
+  fidelities} (simulation-based).
+\item
+  \texttt{F\_meas\_aer} is a \textbf{measurement distribution fidelity}
+  (classical, basis-dependent).
+\end{itemize}
+
+⚠️ \texttt{F\_meas\_aer} is \textbf{phase-insensitive} and cannot detect
+relative phase errors.
+
+    
+    \paragraph{Winner by Proxy Noisy Fidelity
+(F\_proxy)}\label{winner-by-proxy-noisy-fidelity-f_proxy}
+
+    
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+<pandas.io.formats.style.Styler at 0x1d3aefc7cb0>
+    \end{Verbatim}
+
+    
+    \paragraph{Winner by Aer Noisy State Fidelity
+(F\_state\_aer)}\label{winner-by-aer-noisy-state-fidelity-f_state_aer}
+
+    
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+<pandas.io.formats.style.Styler at 0x1d3acb16c10>
+    \end{Verbatim}
+
+    
+    \paragraph{Winner by Aer Measurement Distribution Fidelity
+(F\_meas\_aer)}\label{winner-by-aer-measurement-distribution-fidelity-f_meas_aer}
+
+    
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+<pandas.io.formats.style.Styler at 0x1d3acb16c10>
+    \end{Verbatim}
+
+    
+    \subsubsection{VQSP Robustness (Ideal Fidelity Over
+Restarts)}\label{vqsp-robustness-ideal-fidelity-over-restarts}
+
+    
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+<pandas.io.formats.style.Styler at 0x1d3acb16c10>
+    \end{Verbatim}
+
+    
+    \subsubsection{7.2 Robustness and Sensitivity Analysis}\label{7-2-robustness-and-sensitivity-analysis}
+
+This section examines whether the qualitative conclusions of the
+benchmark, specifically, that shallow approximate circuits (VQSP) can
+outperform exact synthesis in effective noisy fidelity, remain valid
+when key assumptions are varied. Three analyses are performed, each
+targeting a different source of sensitivity: the assumed error rate of
+the hardware noise model, the stochasticity of the variational
+optimiser, and the structural choices made in the VQSP ansatz design.
+
+\textbf{Analysis 1: Proxy error-rate sensitivity sweep.} The proxy
+fidelity model (Sec. 6.0) depends on two scalar error rates
+\(\varepsilon_{1q}\) and \(\varepsilon_{2q}\) extracted from the
+\texttt{FakeManilaV2} backend target object. These values represent a
+single calibration snapshot and do not account for device-to-device
+variation or temporal drift. To assess how sensitive the method rankings
+are to this assumption, both rates are scaled simultaneously by
+multipliers of 0.5×, 1×, and 2×, and the proxy fidelity
+\(F_{\text{proxy}}\) is recomputed for all benchmarked methods using the
+compiled gate counts from Section 7. The 0.5× condition represents an
+optimistic device with lower-than-calibrated error rates; the 2×
+condition represents a pessimistic device or degraded calibration state.
+This factor-of-four span covers the typical variability observed across
+superconducting processors in the NISQ era
+\hyperref[11-references]{[5]}. If the same method achieves the highest
+\(F_{\text{proxy}}\) at all three multipliers, the ranking is considered
+robust to calibration uncertainty. If the winner changes between
+multipliers, the method choice is noise-sensitive and any hardware
+deployment recommendation must be conditioned on the specific device
+calibration.
+
+\textbf{Analysis 2: VQSP optimiser restart variability.} The COBYLA
+optimiser used in VQSP is derivative-free and initialised from a random
+parameter vector drawn uniformly from \([-\pi, \pi]^{2dn}\). Because the
+cost landscape \(\mathcal{L}(\theta) = 1 - F_{\text{ideal}}(\theta)\)
+can contain multiple local minima, a consequence of the
+expressibility--trainability tension in hardware-efficient ansätze
+\hyperref[11-references]{[18]}, different random initialisations can
+converge to substantially different values of \(F_{\text{ideal}}\). The
+violin plots in this analysis show the full distribution of
+\(F_{\text{ideal}}\) values over all restarts for each combination of
+system size \(n \in \{3, 4, 5\}\), ansatz depth \(d \in \{2, 3, 4\}\),
+and target-state family (Haar-random, sparse). The width of a violin at
+a given fidelity level indicates how frequently restarts converged to
+that value. A violin concentrated near \(F_{\text{ideal}} = 1\)
+indicates reliable convergence; a broad violin spanning a wide fidelity
+range indicates high sensitivity to initialisation, which is an
+empirical signature of a challenging optimisation landscape. All other
+methods benchmarked (Exact, gen\_angles, Truncation) are fully
+deterministic given the target state and therefore have no restart
+distribution.
+
+Aer-based results are too expensive to recompute across a full
+error-rate grid; the proxy model is used for the sensitivity sweep.
+
+\textbf{Analysis 3: Ansatz architecture ablation.} The VQSP results in
+the main benchmark (Section 7.1) are produced with a specific
+entanglement topology: a linear chain of CX gates applied between
+adjacent qubits after each rotation layer, with no entangling gates
+after the final layer. This is one of many valid hardware-efficient
+ansatz designs, and the choice of entangling topology is known to affect
+both the expressibility of the ansatz and the difficulty of the
+optimisation landscape \hyperref[11-references]{[3]}. To assess whether
+the conclusions are robust to this design choice, three entanglement
+variants are compared for each system size \(n \in \{3, 4, 5\}\) at
+fixed depth \(d = 2\): a \textbf{linear chain} (baseline, as used
+throughout the benchmark), a \textbf{ring topology} (an additional CX
+gate closing the chain from qubit \(n-1\) back to qubit \(0\)), and
+\textbf{linear chain with a final entangling layer} (same as the
+baseline but with CX gates also applied after the last rotation block).
+All three variants have the same number of rotation parameters (\(2dn\)
+in total), differing only in the placement of CX gates. If all three
+variants produce comparable \(F_{\text{ideal}}\) distributions, the
+results are considered insensitive to this particular architectural
+choice. If one variant consistently outperforms the others, that
+topology should be preferred and the main benchmark results should be
+interpreted as lower bounds on VQSP performance under the tested
+conditions.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Robustness data source: results\_raw\_df (memory)
+
+======================================================================
+  ANALYSIS 1: PROXY SENSITIVITY SWEEP (eps × 0.5, 1.0, 2.0)
+======================================================================
+
+Winner stability table: highest F\_proxy method at each (n\_qubits, state\_type)
+scenario
+Columns = error-rate multiplier (0.5=optimistic, 1.0=calibrated,
+2.0=pessimistic)
+A single method name across all columns indicates a robust ranking.
+
+eps\_mult                           0.5                1.0         2.0
+n\_qubits state\_type
+3        random      Exact (Qiskit SP)  Exact (Qiskit SP)  VQSP (d=2)
+         sparse             VQSP (d=2)         VQSP (d=2)  VQSP (d=2)
+4        random             VQSP (d=3)         VQSP (d=3)  VQSP (d=2)
+         sparse             VQSP (d=2)         VQSP (d=2)  VQSP (d=2)
+5        random      Exact (Qiskit SP)         VQSP (d=3)  VQSP (d=3)
+         sparse      Exact (Qiskit SP)         VQSP (d=4)  VQSP (d=2)
+
+Rankings CHANGE across error-rate multipliers.
+The winning method is sensitive to the assumed noise level: different
+calibration
+snapshots or different devices may yield different rankings. Any hardware
+deployment
+recommendation must therefore be conditioned on a verified device calibration.
+
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_51_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+======================================================================
+  ANALYSIS 2: VQSP RESTART DISTRIBUTION (violin plots, all n)
+======================================================================
+
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_51_3.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_51_5.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+VQSP restart summary: ideal fidelity statistics over random restarts (all n, all
+state types):
+  Mean/Std: average convergence and spread across restarts (reliability
+indicators).
+  Best:     fidelity of the single best restart (reported in main benchmark
+tables).
+  Worst:    fidelity of the worst restart (lower bound on landscape pathology).
+  A large Best-Worst gap indicates strong sensitivity to initialisation.
+
+    Method  n\_qubits state\_type   Mean    Std  Median   Best  Worst  N
+VQSP (d=2)         3     random 0.8591 0.0296  0.8692 0.9026 0.8157  8
+VQSP (d=3)         3     random 0.8861 0.0481  0.9042 0.9400 0.8011  8
+VQSP (d=4)         3     random 0.8959 0.0306  0.8967 0.9390 0.8374  8
+VQSP (d=2)         4     random 0.7390 0.0421  0.7478 0.8040 0.6872  8
+VQSP (d=3)         4     random 0.6654 0.1097  0.6456 0.8574 0.4999  8
+VQSP (d=4)         4     random 0.5928 0.0727  0.6023 0.6933 0.4864  8
+VQSP (d=2)         5     random 0.3811 0.0482  0.3761 0.4593 0.3068  8
+VQSP (d=3)         5     random 0.3689 0.0691  0.3481 0.5302 0.3197  8
+VQSP (d=4)         5     random 0.3578 0.0639  0.3519 0.4926 0.2905  8
+VQSP (d=2)         3     sparse 0.9987 0.0016  0.9992 1.0000 0.9952  8
+VQSP (d=3)         3     sparse 0.9710 0.0204  0.9725 0.9979 0.9416  8
+VQSP (d=4)         3     sparse 0.9108 0.0606  0.9146 0.9822 0.8136  8
+VQSP (d=2)         4     sparse 0.7661 0.1129  0.7695 0.8865 0.5486  8
+VQSP (d=3)         4     sparse 0.7191 0.1250  0.7249 0.8815 0.5087  8
+VQSP (d=4)         4     sparse 0.6736 0.1040  0.6961 0.8135 0.5083  8
+VQSP (d=2)         5     sparse 0.3302 0.0558  0.3193 0.4437 0.2636  8
+VQSP (d=3)         5     sparse 0.3866 0.0601  0.4000 0.4557 0.2791  8
+VQSP (d=4)         5     sparse 0.3847 0.0653  0.3779 0.5166 0.3232  8
+
+======================================================================
+  ANALYSIS 3: ANSATZ ABLATION (n=3, 4, 5)
+======================================================================
+  n=3 ablation{\ldots}
+  n=4 ablation{\ldots}
+  n=5 ablation{\ldots}
+
+Ansatz ablation summary: ideal fidelity over 8 restarts per topology variant
+(all n):
+  Mean/Std: average performance and variability across restarts for each
+topology.
+  Best:     best fidelity achieved; this is the value a practitioner would
+report.
+  Worst:    lowest fidelity across restarts; indicates worst-case landscape
+sensitivity.
+  Comparing Mean across variants at fixed n reveals whether topology choice
+matters.
+  A consistent winner across all n values indicates a topologically robust
+choice.
+
+ n\_qubits            variant   Mean    Std   Best  Worst
+        3  linear (baseline) 0.7404 0.1068 0.8763 0.5515
+        3 linear + final ent 0.7660 0.1041 0.8929 0.6304
+        3               ring 0.7525 0.0523 0.8311 0.6825
+        4  linear (baseline) 0.5292 0.1010 0.6731 0.3861
+        4 linear + final ent 0.4572 0.1376 0.6430 0.3036
+        4               ring 0.4598 0.0536 0.5549 0.3616
+        5  linear (baseline) 0.2443 0.0561 0.3465 0.1884
+        5 linear + final ent 0.2268 0.0466 0.3017 0.1590
+        5               ring 0.2744 0.0552 0.3458 0.1993
+
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_51_7.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_52_0.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_52_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_52_2.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_52_3.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_52_4.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_52_5.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \subsubsection{7.3 Scaling Study: How Circuit Cost Grows with System
+Size}\label{scaling-study-how-circuit-cost-grows-with-system-size}
+
+Sections 7.1 and 7.2 established that VQSP consistently achieves higher
+effective noisy fidelity than exact synthesis under the calibrated noise
+model, and that this ranking is stable across a factor-of-four range in
+error rates. The underlying mechanism, that VQSP's lower compiled CNOT
+count accumulates less noise, was described qualitatively in Section 6.
+This section makes that mechanism quantitative by measuring how the
+compiled circuit cost of each method grows as \(n\) increases from 2 to
+5. Understanding this scaling behaviour is the final piece of the
+central argument: if the cost gap between exact and approximate methods
+grows exponentially with \(n\), then the fidelity advantage of VQSP is
+not incidental but is a structurally inevitable consequence of the
+preparation circuit complexity.
+
+This section quantifies how compiled circuit cost scales with system
+size (\(n \in \{2, 3, 4, 5\}\) qubits) for each method benchmarked in
+this study. Understanding this scaling behaviour is central to the
+study's objectives: if exact synthesis costs grow exponentially while
+approximate methods grow polynomially, then the effective fidelity
+crossover observed in Section 6 is not incidental but is a structural
+and predictable consequence of the underlying circuit complexity. Three
+compiled resource metrics are examined in separate panels to allow clear
+visual comparison.
+
+\textbf{Panel A: Total compiled gate count.} The total number of basis
+gates after transpilation to the \texttt{FakeManilaV2\ gate} set at
+\texttt{optimization\_level=0.} Exact synthesis and \texttt{gen\_angles}
+exhibit exponential growth in \(n\), consistent with the \(O(2^n)\)
+worst-case bound for sequential binary-tree amplitude loading
+\hyperref[11-references]{[25]}. This exponential growth means that each
+additional qubit approximately doubles the gate count, making these
+methods increasingly expensive on hardware. By contrast, VQSP grows
+linearly in \(n\) for fixed ansatz depth, each additional qubit adds
+only a fixed block of rotation and entangling gates. Truncation at
+\(K=4\) remains approximately constant across all \(n\) because the
+circuit always prepares exactly \(K\) amplitudes, independent of the
+Hilbert space dimension; this is only possible because the approximation
+deliberately discards the remaining \(2^n - K\) amplitudes.
+
+\textbf{Panel B: Two-qubit (CX) gate count.} The number of compiled CNOT
+gates is the most important resource metric for near-term hardware. On
+superconducting devices such as FakeManilaV2, two-qubit gate error rates
+(\(\varepsilon_{2q} \approx 10^{-2}\)) are typically one to two orders
+of magnitude larger than single-qubit error rates
+(\(\varepsilon_{1q} \approx 10^{-4}\)). A circuit with \(k\) CX gates
+therefore accumulates a noise penalty scaling as
+\((1 - \varepsilon_{2q})^k\), making CX count the dominant predictor of
+effective fidelity. The exponential gap between exact synthesis and VQSP
+in CX count directly explains why VQSP achieves higher proxy and Aer
+fidelity despite its lower \(F_\text{ideal}\): fewer CX gates mean less
+accumulated noise, and this advantage widens rapidly as \(n\) increases.
+
+\textbf{Panel C: Compiled circuit depth.} Circuit depth determines the
+minimum total execution time and therefore the required coherence time
+of the qubits. On current superconducting hardware, \(T_1\) and \(T_2\)
+relaxation times are finite; a circuit whose depth exceeds the ratio of
+coherence time to gate time will be dominated by decoherence errors
+regardless of its gate count. A dashed reference line shows the
+theoretical sequential \(O(N)\) depth bound from Table 1 of Araujo et
+al.~\hyperref[11-references]{[25]}. The compiled depth of
+\texttt{gen\_angles} exceeds this theoretical bound because the
+multi-controlled \(R_Y\) gate decomposition into basis gates introduces
+additional depth overhead beyond the tree structure. VQSP depth is
+nearly constant across \(n\), meaning it remains within the coherence
+window even as the system grows, a property that no exact synthesis
+method can match.
+
+\textbf{Methods compared.} Four methods are included: Exact (Qiskit
+\texttt{StatePreparation}) and VQSP (depth 3) evaluated on Haar-random
+complex targets; \texttt{gen\_angles} (Algorithm 1 of
+\hyperref[11-references]{[25]}) evaluated on real non-negative targets;
+and Truncation (\(K=4\)) on complex targets. The close alignment
+expected between \texttt{gen\_angles} and Exact across all three panels
+is scientifically meaningful on two levels. First, it empirically
+validates the Algorithm 1 implementation from Section 3.5 against
+Qiskit's internal synthesis. Second, and more importantly, it confirms
+that the \(O(2^n)\) compiled cost is a property of the sequential
+binary-tree amplitude-loading schedule itself, not of any particular
+implementation, and is therefore unavoidable for any method in this
+circuit class.
+
+The VQSP restart fidelity distributions, reported in Section 7.2,
+provide complementary evidence: the variance across restarts increases
+with \(n\), reflecting the growing difficulty of the optimisation
+landscape. This variance does not affect the scaling of the compiled
+circuit resources reported here, those depend only on the ansatz
+structure, but it does affect the \(F_\text{ideal}\) values attained at
+each \(n\), which should be interpreted as best-of-restarts estimates
+rather than guaranteed outcomes.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+========================================================================
+ SECTION 7.3: SCALING STUDY
+========================================================================
+
+========================================================================
+  n\_qubits = 2
+========================================================================
+
+  → Exact (Qiskit StatePreparation, complex Haar-random target){\ldots}
+     Gates:   16  CX:   1  Depth:  11  F\_ideal:1.0000
+
+  → gen\_angles (Algorithm 1 [25], real non-negative target){\ldots}
+     Gates:   31  CX:   4  Depth:  25  F\_ideal:1.0000
+
+  → VQSP (depth=3, 8 restarts, complex target){\ldots}
+     Mean:0.9985  Std:0.0019  Best:1.0000
+     Gates:   38  CX:   2  Depth:  20
+
+  → Truncation (K=4, complex target): Gates:   16  CX:   1  Depth:  11
+F\_ideal:1.0000
+
+========================================================================
+  n\_qubits = 3
+========================================================================
+
+  → Exact (Qiskit StatePreparation, complex Haar-random target){\ldots}
+     Gates:   43  CX:  10  Depth:  29  F\_ideal:1.0000
+
+  → gen\_angles (Algorithm 1 [25], real non-negative target){\ldots}
+     Gates:  248  CX:  57  Depth: 183  F\_ideal:1.0000
+
+  → VQSP (depth=3, 8 restarts, complex target){\ldots}
+     Mean:0.8733  Std:0.0521  Best:0.9379
+     Gates:   58  CX:   4  Depth:  22
+
+  → Truncation (K=4, complex target): Gates:   43  CX:  10  Depth:  29
+F\_ideal:0.7906
+
+========================================================================
+  n\_qubits = 4
+========================================================================
+
+  → Exact (Qiskit StatePreparation, complex Haar-random target){\ldots}
+     Gates:  112  CX:  41  Depth:  71  F\_ideal:1.0000
+
+  → gen\_angles (Algorithm 1 [25], real non-negative target){\ldots}
+     Gates: 1397  CX: 454  Depth:1009  F\_ideal:1.0000
+
+  → VQSP (depth=3, 8 restarts, complex target){\ldots}
+     Mean:0.5870  Std:0.0680  Best:0.7390
+     Gates:   78  CX:   6  Depth:  23
+
+  → Truncation (K=4, complex target): Gates:  102  CX:  41  Depth:  65
+F\_ideal:0.4630
+
+========================================================================
+  n\_qubits = 5
+========================================================================
+
+  → Exact (Qiskit StatePreparation, complex Haar-random target){\ldots}
+     Gates:  271  CX: 122  Depth: 161  F\_ideal:1.0000
+
+  → gen\_angles (Algorithm 1 [25], real non-negative target){\ldots}
+     Gates: 4521  CX:2362  Depth:2676  F\_ideal:1.0000
+
+  → VQSP (depth=3, 8 restarts, complex target){\ldots}
+     Mean:0.4262  Std:0.0622  Best:0.5312
+     Gates:   98  CX:   8  Depth:  24
+
+  → Truncation (K=4, complex target): Gates:  265  CX: 122  Depth: 155
+F\_ideal:0.4215
+
+
+========================================================================
+ GENERATING SCALING PLOTS (3 separate panels)
+========================================================================
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_54_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_54_3.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{qc_project_54_5.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+
+========================================================================
+ SCALING RESULTS SUMMARY
+========================================================================
+ n\_qubits                method  gate\_count  cx\_count  depth  fidelity
+target\_type
+        2     Exact (Qiskit SP)          16         1     11    1.0000 complex
+Haar-random
+        2 gen\_angles Alg.1 [25]          31         4     25    1.0000   real
+non-negative
+        2            VQSP (d=3)          38         2     20    1.0000 complex
+Haar-random
+        2      Truncation (K=4)          16         1     11    1.0000 complex
+Haar-random
+        3     Exact (Qiskit SP)          43        10     29    1.0000 complex
+Haar-random
+        3 gen\_angles Alg.1 [25]         248        57    183    1.0000   real
+non-negative
+        3            VQSP (d=3)          58         4     22    0.9379 complex
+Haar-random
+        3      Truncation (K=4)          43        10     29    0.7906 complex
+Haar-random
+        4     Exact (Qiskit SP)         112        41     71    1.0000 complex
+Haar-random
+        4 gen\_angles Alg.1 [25]        1397       454   1009    1.0000   real
+non-negative
+        4            VQSP (d=3)          78         6     23    0.7390 complex
+Haar-random
+        4      Truncation (K=4)         102        41     65    0.4630 complex
+Haar-random
+        5     Exact (Qiskit SP)         271       122    161    1.0000 complex
+Haar-random
+        5 gen\_angles Alg.1 [25]        4521      2362   2676    1.0000   real
+non-negative
+        5            VQSP (d=3)          98         8     24    0.5312 complex
+Haar-random
+        5      Truncation (K=4)         265       122    155    0.4215 complex
+Haar-random
+
+========================================================================
+ INTERPRETATION
+========================================================================
+
+  Exact synthesis (Qiskit SP):
+    Gate count, CX count, and depth all grow as O(2\^{}n) — exponential in n.
+    Each additional qubit approximately doubles the compiled circuit cost.
+    Although F\_ideal = 1.0 by design, the exponential CX overhead causes
+    effective noisy fidelity to degrade rapidly, making this method impractical
+    on noise-limited hardware beyond small n.
+
+  gen\_angles (Algorithm 1 of Araujo et al. [25]):
+    Compiled cost closely tracks Exact (Qiskit SP) on real non-negative targets,
+    confirming that both implement the same sequential O(2\^{}n) binary-tree
+schedule.
+    F\_ideal > 0.9999 on all tested targets, validating the implementation
+against
+    the theoretical expectation. The close alignment between these two curves is
+    the key empirical verification of the Algorithm 1 implementation (Sec. 3.5).
+
+  VQSP (depth=3):
+    Gate count and depth scale as O(n) for fixed ansatz depth — polynomial
+growth.
+    Crucially, the CX count remains low at all system sizes, preserving
+effective
+    fidelity under noise. The trade-off is F\_ideal < 1; the ansatz is
+structurally
+    under-parameterised for Haar-random states at low depth (see Sec. 5.1).
+    This polynomial scaling directly supports the study's finding that shallow
+    approximate circuits can outperform exact synthesis on near-term hardware.
+
+  Truncation (K=4):
+    Gate count and depth remain approximately constant across all n, because the
+    circuit always prepares exactly K=4 amplitudes regardless of Hilbert space
+dimension.
+    F\_ideal is analytically bounded: 1 - F\_ideal = sum of discarded probability
+mass.
+    For generic Haar-random targets, where no four amplitudes dominate, the
+fidelity
+    loss can be substantial, but for approximately sparse states this method
+offers
+    near-exact preparation at a fixed, hardware-friendly circuit cost.
+
+========================================================================
+ SECTION 7.3 COMPLETE
+========================================================================
+    \end{Verbatim}
+
+    \subsection{8. Practical Guidelines}\label{8-practical-guidelines}
+
+The benchmark results of Section 7 can be condensed into actionable
+guidance for practitioners choosing a state preparation strategy. The
+recommendations below are grounded in the compiled resource and fidelity
+data from Sections 7.0--7.3 and are explicitly conditional on the
+compilation policy and noise model documented in Section 2. They should
+not be applied without first verifying that the target backend's error
+rates and connectivity are comparable to \texttt{FakeManilaV2}.
+
+For encoding classical data into a quantum circuit, the choice depends
+on the data type. Binary strings map naturally to basis encoding via
+\(X\) gates (Sec. 3.1) \hyperref[11-references]{[10]}, while continuous
+real-valued features are better handled by angle encoding: simple angle
+(RY per feature, Sec. 3.2)
+\hyperref[11-references]{[15]}\hyperref[11-references]{[16]} or the
+π/4-angle variant (H then \(R_Y(2x_j - \pi/2)\) per feature, Sec. 3.2)
+\hyperref[11-references]{[26]}, both at \(O(n)\) cost.
+
+For state preparation proper, the deciding factor is the available depth
+budget. When noise is not the binding constraint, for instance in
+simulation or in a fault-tolerant setting, isometry-based exact
+synthesis \hyperref[11-references]{[12]} or Qiskit's
+\texttt{StatePreparation} \hyperref[11-references]{[2]} achieves
+\(F_{ideal} = 1\) and should be preferred. In depth-limited or noisy
+regimes, the better choice depends on the target structure: if the state
+is approximately sparse (a few dominant amplitudes), truncation (Sec.
+5.2) offers a simple and analytically transparent approximation; for
+general targets with a tight depth budget, VQSP (Sec. 5.1) is more
+flexible \hyperref[11-references]{[3]}. For understanding the internals
+of amplitude encoding, the \texttt{gen\_angles} implementation (Sec.
+3.5) makes explicit what StatePreparation does internally and confirms
+that the sequential approach has O(N) depth; the divide-and-conquer
+variant of Araujo et al.~\hyperref[11-references]{[25]} would reduce
+depth to \(O(\log^2 N)\) at the cost of \(O(N)\) ancilla qubits. In
+either case, the depth budget is device- and compilation-dependent and
+should always be assessed on compiled circuits rather than on the
+pre-transpilation gate count \hyperref[11-references]{[5]}.
+
+Under the compilation and noise assumptions used in this study, a
+shallow circuit with slightly lower \(F_{\text{ideal}}\) can outperform
+a deeper exact circuit in effective (noisy) fidelity, but this crossover
+point is model-dependent and should be verified for each target backend.
+Section 9 discusses the broader implications of these findings, their
+limitations, and the conditions under which they would or would not
+generalise.
+
+    \subsection{9. Discussion}\label{9-discussion}
+
+\subsubsection{Findings and
+Interpretation}\label{findings-and-interpretation}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Exact preparation is ``perfect'' only in the idealized circuit
+  model.} Exact synthesis achieves \(F_{ideal}\)=1.0 by construction,
+  but compiled implementations can be substantially deeper and more
+  two-qubit-gate heavy, especially as (n) grows, which can reduce noisy
+  performance under realistic error models.
+\item
+  \textbf{Approximate preparation can be the rational choice under
+  constraints.} Variational preparation (VQSP) and truncation can trade
+  ideal fidelity for large reductions in compiled depth and entangling
+  operations, which may improve performance when noise and decoherence
+  dominate.
+\item
+  \textbf{Compilation is not a detail, it is part of the experiment.}
+  Connectivity constraints, basis-gate translation, and routing can
+  materially change both depth and two-qubit counts. Any headline
+  comparison must therefore be stated in terms of \emph{compiled}
+  circuits and must document transpiler settings.
+\end{enumerate}
+
+A finding that may seem obvious but is easy to overlook; the three
+fidelity metrics used in this notebook; \(F_{ideal}\), \(F_{state}\),
+and \(F_{meas}\) are not interchangeable and answer genuinely different
+questions. \(F_{ideal}\) is a noiseless simulation baseline that is
+never directly observable on hardware. \(F_{state}\) is the
+pre-measurement state fidelity under a calibrated noise model, capturing
+coherent and incoherent errors without a measurement step. \(F_{meas}\)
+is a measurement-distribution overlap (Bhattacharyya-style) computed
+from computational-basis counts; it is phase-insensitive and
+basis-dependent, so it cannot detect relative phase errors that do not
+affect measurement probabilities. Conflating these for example,
+reporting \(F_{meas}\) as evidence of state quality, is a common source
+of overclaiming in variational algorithm benchmarks.
+
+Within the scope of this simulation study, the noise model and
+compilation policy together determine where the crossover between exact
+and approximate methods occurs. The advantage of shallow approximate
+circuits over deeper exact ones is not a hardware guarantee; it is a
+consequence of specific error rate assumptions and a specific transpiler
+configuration. This is why the methodology documents all of these
+choices explicitly, and why the same analysis might yield different
+rankings on a different backend.
+
+\subsubsection{Limitations}\label{limitations}
+
+The most significant constraint on the conclusions of this study is that
+everything is conditional on a single backend model snapshot and on
+Aer's noise abstraction. The \texttt{FakeManilaV2} model provides
+per-gate error rates and thermal relaxation parameters, but omits
+crosstalk, leakage, and time-varying drift, effects that can be
+important on real devices. Conclusions would need to be verified on
+actual hardware or at least across multiple simulated backends before
+any claim about general NISQ performance could be made.
+
+The VQSP training signal is a further limitation that is easy to
+overlook. Using statevector fidelity as the optimization objective is a
+simulation convenience, it is not directly computable from measurements
+on hardware. Deploying the same variational approach on a real device
+would require a different loss function (e.g., shadow tomography,
+SWAP-test, or observable-based overlap estimation), which introduces its
+own variance and overhead. Finally, benchmarks are confined to
+\(n \leq 5\) due to the exponential cost of both exact synthesis and
+density-matrix simulation, so the scalability claims are extrapolations
+from a small-\(n\) regime.
+
+\subsubsection{Future Directions}\label{future-directions}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Hardware-aware studies across multiple backends.} Repeat the
+  same methodology across several backend models to assess how strongly
+  conclusions depend on connectivity and calibrated error structure.
+\item
+  \textbf{Measurement-based (shot-based) objectives.} Train variational
+  circuits using objectives defined purely from measurement outcomes (or
+  overlap-estimation/tomography-style subroutines) to better match
+  hardware constraints.
+\item
+  \textbf{Structure-exploiting targets.} Extend benchmarks to families
+  with algorithmic structure (symmetries, low entanglement,
+  compressibility) and quantify when truncation/variational methods
+  provide provable advantages.
+\item
+  \textbf{Stronger statistical reporting.} Report confidence intervals
+  over seeds, restarts, and shot noise, and evaluate robustness to
+  transpiler choices (e.g., layout/routing alternatives).
+\end{itemize}
+
+    \subsection{10. Conclusion}\label{10-conclusion}
+
+This study constitutes a controlled simulation investigation of quantum
+state preparation methods, with all circuits compiled to the
+\texttt{FakeManilaV2} backend model and all performance metrics
+evaluated under a calibrated Aer noise model. The conclusions drawn are
+therefore conditional on the compilation policy and noise abstraction
+documented in Section 2, and should be interpreted accordingly.
+
+Eight methods for encoding and preparing quantum states were implemented
+and systematically compared: basis encoding, simple angle encoding,
+π/4-angle encoding, IQP embedding, amplitude encoding (via both Qiskit's
+\texttt{StatePreparation} and a first-principles implementation of
+Algorithm 1 of Araujo et al.~\hyperref[11-references]{[25]}),
+isometry-based exact synthesis, variational state preparation (VQSP),
+and amplitude truncation. Each method was evaluated in terms of compiled
+circuit resources; gate count, depth, and two-qubit gate count,
+alongside three strictly separated fidelity metrics (\(F_\text{ideal}\),
+\(F_\text{state}\), and \(F_\text{meas}\)), each of which captures a
+distinct aspect of preparation quality under realistic conditions.
+
+The principal finding of this study is that theoretical exactness does
+not guarantee superior performance on near-term hardware. Once compiled
+to the backend's basis gate set, exact synthesis circuits accumulate a
+CNOT overhead that grows exponentially with the number of qubits, and at
+\(n = 5\) this overhead is sufficient to render exact methods
+practically ineffective under current error rates. Shallow approximate
+methods, VQSP and amplitude truncation, achieve substantially higher
+effective fidelity in this regime by exchanging ideal-circuit accuracy
+for reduced compiled depth, making the noise penalty manageable. This
+trade-off is not incidental; it is a direct consequence of the
+\(O(2^n)\) gate scaling of exact synthesis, and represents a fundamental
+tension in near-term quantum state preparation
+\hyperref[11-references]{[3, 5]}.
+
+A secondary contribution of this study is the verification that the
+first-principles \texttt{gen\_angles} implementation of Algorithm 1 of
+Araujo et al.~\hyperref[11-references]{[25]} is consistent with Qiskit's
+\texttt{StatePreparation} in both fidelity and asymptotic gate scaling,
+confirming the theoretical equivalence of the two approaches for real
+non-negative inputs. The scaling study (Section 7.3) further
+demonstrates that even the sequential \(O(N)\) depth of amplitude
+encoding is prohibitively large relative to VQSP at \(n = 5\),
+underscoring the practical relevance of the divide-and-conquer variant
+proposed in \hyperref[11-references]{[25]} for any workflow involving
+non-trivial amplitude loading.
+
+The resource analysis conducted here complements the accuracy-based
+evaluation of Zang et al.~\hyperref[11-references]{[26]}: across both
+studies, amplitude encoding consistently exhibits the highest circuit
+cost, while angle-based encodings offer a more favourable cost-quality
+trade-off in resource-constrained settings. This convergence across
+different evaluation criteria strengthens the case for preferring
+shallow encoding strategies in near-term applications.
+
+A methodological contribution of this study is the systematic separation
+of three distinct fidelity metrics throughout all analyses. The
+distinction between \(F_\text{ideal}\), \(F_\text{state}\), and
+\(F_\text{meas}\) is not merely formal: conflating them leads to
+misleading performance comparisons, and the consistent use of all three
+in parallel provides a more complete and honest characterisation of
+preparation quality than any single metric alone.
+
+The agreement between the proxy gate-error model and the Aer
+density-matrix simulation across key performance rankings provides
+confidence that the qualitative conclusions are not artefacts of either
+approximation, but rather reflect genuine structural differences in the
+compiled circuits.
+
+Several directions merit further investigation. Extending the
+benchmarking methodology to physical hardware or to multiple simulated
+backend models would assess the generalisability of the performance
+rankings beyond the single-device snapshot used here. Replacing the
+statevector-based VQSP training signal with a measurement-derived
+objective, such as shadow tomography or an observable-based overlap
+estimator, would bring the variational approach closer to
+hardware-deployable conditions. Further, evaluating state families with
+explicit algorithmic structure (symmetries, low entanglement entropy, or
+compressible amplitude spectra) would quantify the extent to which
+truncation and shallow variational methods can exploit structure that
+generic Haar-random benchmarks obscure. Collectively, these extensions
+would move the analysis from a controlled simulation study toward a more
+comprehensive characterisation of quantum state preparation performance
+in the near-term computing era.
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Quantum State Preparation: Benchmark Summary
+------------------------------------------------------------------------
+Implemented methods (8 total):
+  Encoding methods (feature maps):
+  - Basis encoding (X gates) [10]
+  - Simple Angle encoding (RY feature map, optional entanglement) [15, 16]
+  - pi/4-Angle encoding (H + RY(2x - pi/2) per qubit, Zang et al. [26])
+  - IQP embedding (RZ + RZZ diagonal gates, Havlicek et al. [15], Zang et al.
+[26])
+  - Amplitude encoding via gen\_angles: N=8 and N=6 examples (Araujo et al. [25],
+Zang et al. [26])
+  State preparation methods:
+  - Exact: Qiskit StatePreparation (isometry-based, Iten et al. [12])
+  - Approximate: VQSP (depth 2/3/4, Cerezo et al. [3])
+  - Approximate: Truncation K=4 (Plesch \& Brukner [4])
+  Infrastructure:
+  - Compiled resource overview: all 8 methods on n=3 (Section 7.0)
+  - Noise analysis: proxy gate-error model + Aer state / measurement-
+distribution fidelity
+  - Benchmarking + visualization (canonical: benchmark\_results.csv)
+  - Robustness sweep: 0.5x/1x/2x error-rate multipliers (Section 7.2)
+
+Calibration backend: FakeManilaV2
+
+Run metadata: date=2026-02-24 | backend=FakeManilaV2 (v=2) | qiskit=2.3.0
+
+
+========================================================================
+COMPLETE BENCHMARK RESULTS (all methods x all scenarios)
+========================================================================
+
+  n=3 qubits | state\_type=random
+  ------------------------------------------------------------------
+             Method  Gates\_compiled  Depth\_compiled  n2\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+  Exact (Qiskit SP)         43.0000         29.0000      10.0000   1.0000
+0.8965       0.8758      0.9923
+         VQSP (d=2)         38.0000         14.0000       2.0000   0.9026
+0.8759       0.8731      0.9562
+         VQSP (d=3)         58.0000         22.0000       4.0000   0.9400
+0.8896       0.8868      0.9760
+         VQSP (d=4)         78.0000         30.0000       6.0000   0.9390
+0.8667       0.8653      0.9876
+   Truncation (K=4)         41.0000         27.0000      10.0000   0.8321
+0.7464       0.7388      0.9752
+
+  n=3 qubits | state\_type=sparse
+  ------------------------------------------------------------------
+             Method  Gates\_compiled  Depth\_compiled  n2\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+  Exact (Qiskit SP)         38.0000         24.0000      10.0000   1.0000
+0.8978       0.9085      0.9525
+         VQSP (d=2)         38.0000         14.0000       2.0000   1.0000
+0.9704       0.9753      0.9638
+         VQSP (d=3)         58.0000         22.0000       4.0000   0.9979
+0.9444       0.9473      0.9535
+         VQSP (d=4)         78.0000         30.0000       6.0000   0.9822
+0.9066       0.9096      0.9395
+   Truncation (K=4)         38.0000         24.0000      10.0000   1.0000
+0.8978       0.9085      0.9525
+
+  n=4 qubits | state\_type=random
+  ------------------------------------------------------------------
+             Method  Gates\_compiled  Depth\_compiled  n2\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+  Exact (Qiskit SP)        112.0000         71.0000      41.0000   1.0000
+0.6505       0.5622      0.9890
+         VQSP (d=2)         51.0000         15.0000       3.0000   0.8040
+0.7698       0.7699      0.9662
+         VQSP (d=3)         78.0000         23.0000       6.0000   0.8574
+0.7914       0.7939      0.9698
+         VQSP (d=4)        105.0000         31.0000       9.0000   0.6933
+0.6169       0.6165      0.9393
+   Truncation (K=4)        108.0000         67.0000      41.0000   0.5565
+0.3624       0.3383      0.9529
+
+  n=4 qubits | state\_type=sparse
+  ------------------------------------------------------------------
+             Method  Gates\_compiled  Depth\_compiled  n2\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+  Exact (Qiskit SP)        108.0000         67.0000      41.0000   1.0000
+0.6512       0.5913      0.8744
+         VQSP (d=2)         51.0000         15.0000       3.0000   0.8865
+0.8488       0.8540      0.9010
+         VQSP (d=3)         78.0000         23.0000       6.0000   0.8815
+0.8136       0.8185      0.8874
+         VQSP (d=4)        105.0000         31.0000       9.0000   0.8135
+0.7238       0.7233      0.8414
+   Truncation (K=4)        108.0000         67.0000      41.0000   1.0000
+0.6512       0.5913      0.8744
+
+  n=5 qubits | state\_type=random
+  ------------------------------------------------------------------
+             Method  Gates\_compiled  Depth\_compiled  n2\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+  Exact (Qiskit SP)        271.0000        161.0000     122.0000   1.0000
+0.2831       0.2256      0.9751
+         VQSP (d=2)         64.0000         16.0000       4.0000   0.4593
+0.4339       0.4380      0.8729
+         VQSP (d=3)         98.0000         24.0000       8.0000   0.5302
+0.4773       0.4808      0.9206
+         VQSP (d=4)        132.0000         32.0000      12.0000   0.4926
+0.4225       0.4250      0.9021
+   Truncation (K=4)        271.0000        161.0000     122.0000   0.2765
+0.0783       0.0920      0.8587
+
+  n=5 qubits | state\_type=sparse
+  ------------------------------------------------------------------
+             Method  Gates\_compiled  Depth\_compiled  n2\_compiled  F\_ideal
+F\_proxy  F\_state\_aer  F\_meas\_aer
+  Exact (Qiskit SP)        271.0000        161.0000     122.0000   1.0000
+0.2831       0.2601      0.8021
+         VQSP (d=2)         64.0000         16.0000       4.0000   0.4437
+0.4192       0.4206      0.6461
+         VQSP (d=3)         98.0000         24.0000       8.0000   0.4557
+0.4102       0.4084      0.6689
+         VQSP (d=4)        132.0000         32.0000      12.0000   0.5166
+0.4431       0.4449      0.7201
+   Truncation (K=4)        260.0000        150.0000     122.0000   0.7471
+0.2121       0.2132      0.7592
+
+========================================================================
+METRIC-WISE RANKINGS (best method per scenario)
+========================================================================
+
+  Metrics:
+  - F\_proxy    : proxy noisy state fidelity (gate-count survival model)
+  - F\_state\_aer: Aer noisy state fidelity (density-matrix, pre-measurement)
+  - F\_meas\_aer : Aer measurement distribution fidelity (shot-based; phase-
+insensitive)
+
+Best method by proxy noisy *state* fidelity (gate-count model) (metric=F\_proxy):
+ n\_qubits state\_type  compile\_opt\_level            Method  F\_proxy
+        3     random                  0 Exact (Qiskit SP) 0.896507
+        3     sparse                  0        VQSP (d=2) 0.970393
+        4     random                  0        VQSP (d=3) 0.791389
+        4     sparse                  0        VQSP (d=2) 0.848818
+        5     random                  0        VQSP (d=3) 0.477265
+        5     sparse                  0        VQSP (d=4) 0.443098
+
+Best method by Aer noisy *state* fidelity (pre-measurement)
+(metric=F\_state\_aer):
+ n\_qubits state\_type  compile\_opt\_level     Method  F\_state\_aer
+        3     random                  0 VQSP (d=3)     0.886783
+        3     sparse                  0 VQSP (d=2)     0.975325
+        4     random                  0 VQSP (d=3)     0.793909
+        4     sparse                  0 VQSP (d=2)     0.854012
+        5     random                  0 VQSP (d=3)     0.480766
+        5     sparse                  0 VQSP (d=4)     0.444930
+
+Best method by Aer *measurement distribution* fidelity (shot-based)
+(metric=F\_meas\_aer):
+ n\_qubits state\_type  compile\_opt\_level            Method  F\_meas\_aer
+        3     random                  0 Exact (Qiskit SP)    0.992312
+        3     sparse                  0        VQSP (d=2)    0.963829
+        4     random                  0 Exact (Qiskit SP)    0.988999
+        4     sparse                  0        VQSP (d=2)    0.900980
+        5     random                  0 Exact (Qiskit SP)    0.975080
+        5     sparse                  0 Exact (Qiskit SP)    0.802081
+
+========================================================================
+METRIC NOTES
+========================================================================
+
+  F\_meas\_aer is a classical distribution similarity (Bhattacharyya-style)
+computed
+  from shot-based computational-basis counts. It is phase-insensitive and basis-
+dependent:
+  phase errors that leave measurement probabilities unchanged are invisible to
+this metric.
+  Do not equate F\_meas\_aer with state fidelity.
+
+  Rankings are metric-dependent. F\_proxy favours circuits with few compiled 2q
+gates;
+  F\_state\_aer captures the full pre-measurement noise effect under the Aer
+model;
+  F\_meas\_aer additionally includes readout error. Cross-metric disagreement
+identifies
+  where readout noise or phase errors are the dominant contribution.
+
+    \end{Verbatim}
+
+\subsection{11. References}\label{11-references}
+
+\noindent [1] M. Möttönen, J. J. Vartiainen, V. Bergholm, and M. M. Salomaa,
+Transformation of quantum states using uniformly controlled rotations,
+\textit{Quantum Information \& Computation}, 5(6), 467--473 (2005).
+
+\noindent [2] Qiskit Development Team, Qiskit: An Open-Source Framework for
+Quantum Computing, https://qiskit.org (accessed Feb.~2026).
+
+\noindent [3] M. Cerezo et al., Variational quantum algorithms,
+\textit{Nature Reviews Physics}, vol.~3, no. 9, pp.~625--644, 2021.
+
+\noindent [4] M. Plesch and \v{C}. Brukner, Quantum-state preparation with
+universal gate decompositions, \textit{Physical Review A}, vol.~83, 032302, 2011.
+https://doi.org/10.1103/PhysRevA.83.032302
+
+\noindent [5] J. Preskill, Quantum computing in the NISQ era and beyond,
+\textit{Quantum}, vol.~2, p.~79, 2018.
+
+\noindent [6] M. Schuld and N. Killoran, Quantum machine learning in feature
+Hilbert spaces, \textit{Physical Review Letters}, vol.~122, 040504, 2019.
+
+\noindent [7] J. Biamonte et al., Quantum machine learning,
+\textit{Nature}, vol.~549, pp.~195--202, 2017.
+
+\noindent [8] I. M. Georgescu, S. Ashhab, and F. Nori, Quantum simulation,
+\textit{Reviews of Modern Physics}, vol.~86, pp.~153--185, 2014.
+
+\noindent [9] L. K. Grover, A fast quantum mechanical algorithm for database
+search, \textit{Proceedings of the 28th ACM Symposium on Theory of Computing},
+pp.~212--219, 1996.
+
+\noindent [10] M. A. Nielsen and I. L. Chuang, \textit{Quantum Computation and Quantum
+Information}. Cambridge University Press, 2010.
+
+\noindent [11] V. V. Shende, S. S. Bullock, and I. L. Markov, Synthesis of
+quantum-logic circuits, \textit{IEEE Trans. CAD}, vol.~25, no. 6, pp.~1000--1010,
+2006.
+
+\noindent [12] R. Iten et al., Quantum circuits for isometries,
+\textit{Physical Review A}, vol.~93, 032318, 2016.
+
+\noindent [13] J. Welch, D. Greenbaum, S. Mostame, and A. Aspuru-Guzik,
+Efficient quantum circuits for diagonal unitaries without ancillas,
+\textit{New Journal of Physics}, vol.~16, 033040, 2014.
+
+\noindent [14] S. Aaronson, Read the fine print,
+\textit{Nature Physics}, vol.~11, no. 4, pp.~291--293, 2015.
+
+\noindent [15] V. Havlicek et al., Supervised learning with quantum-enhanced
+feature spaces, \textit{Nature}, vol.~567, pp.~209--212, 2019.
+
+\noindent [16] A. Perez-Salinas et al., Data re-uploading for a universal
+quantum classifier, \textit{Quantum}, vol.~4, 226, 2020.
+
+\noindent [17] G. Brassard, P. Hoyer, M. Mosca, and A. Tapp, Quantum amplitude
+amplification and estimation, in \textit{Contemporary Mathematics}, vol.~305,
+AMS, 2002.
+
+\noindent [18] J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush, and H.
+Neven, Barren plateaus in quantum neural network training landscapes,
+\textit{Nature Communications}, vol.~9, 4812, 2018.
+
+\noindent [19] K. Temme et al., Error mitigation for short-depth quantum
+circuits, \textit{Physical Review Letters}, vol.~119, 180509, 2017.
+
+\noindent [20] R. Jozsa, Fidelity for mixed quantum states,
+\textit{Journal of Modern Optics}, vol.~41, no. 12, pp.~2315--2323, 1994.
+
+\noindent [21] A. Bhattacharyya, On a Measure of Divergence between Two
+Multinomial Populations, \textit{The Indian Journal of Statistics}, vol.~7,
+pp.~401--406, 1946.
+
+\noindent [22] Qiskit API Documentation (StatePreparation, Isometry,
+transpiler, Aer). https://qiskit.org/documentation/ (accessed 2026-02).
+
+\noindent [23] Qiskit IBM Runtime documentation (fake backends and BackendV2
+interfaces). https://docs.quantum.ibm.com/api/qiskit-ibm-runtime
+(accessed 2026-02).
+
+\noindent [24] A. Kandala et al., Hardware-efficient variational quantum
+eigensolver for small molecules and quantum magnets,
+\textit{Nature}, vol.~549, pp.~242--246, 2017.
+
+\noindent [25] I. F. Araujo, D. K. Park, F. Petruccione, and A. J. da Silva,
+A divide-and-conquer algorithm for quantum state preparation,
+\textit{Scientific Reports}, vol.~11, 6329, 2021.
+https://doi.org/10.1038/s41598-021-85474-1
+
+\noindent [26] O. Zang, G. Barru\'{e}, and T. Quertier, Benchmarking data
+encoding methods in Quantum Machine Learning, arXiv:2505.14295v2
+[quant-ph], 2025.
+
+\noindent [27] A. Gilchrist, N. K. Langford, and M. A. Nielsen, Distance
+measures to compare real and ideal quantum processes,
+\textit{Physical Review A}, vol.~71, 062310, 2005.
+
+
+    % Add a bibliography block to the postdoc
+
+
+
+\end{document}

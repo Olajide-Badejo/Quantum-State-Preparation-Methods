@@ -1,0 +1,18 @@
+﻿# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Local env files
+.venv/
+.env
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Notebook-generated outputs (optional, regenerate locally)
+benchmark_results.csv
+scaling_results.csv
+vqsp_restarts_*.png
+scaling_*.png
