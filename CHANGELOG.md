@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the MIT licence.
+
 ## 2.0.0 (December 2026)
 
 Rewritten from scratch. The notebook is replaced by a Python package with tests and one command that

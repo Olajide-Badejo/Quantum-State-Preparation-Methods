@@ -136,3 +136,7 @@ This started as a notebook for a quantum computing course at Ruhr-Universität B
 complete rewrite, and [CHANGELOG.md](CHANGELOG.md) lists what was wrong before. The original notebook and report
 are kept under the tag
 [`V1.0`](https://github.com/Olajide-Badejo/Quantum-State-Preparation-Methods/tree/V1.0).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

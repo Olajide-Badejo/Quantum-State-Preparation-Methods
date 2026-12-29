@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,6 +7,8 @@ name = "qstateprep"
 version = "2.0.0"
 description = "Quantum state preparation methods, compared under realistic device noise"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Olajide Ayomide Badejo" }]
 keywords = ["quantum computing", "state preparation", "qiskit"]
