@@ -2,7 +2,7 @@
 
 import os
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 
 def one_thread_per_process() -> None:

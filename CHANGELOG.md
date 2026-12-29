@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 (December 2026)
 
 - Added the MIT licence.
 
