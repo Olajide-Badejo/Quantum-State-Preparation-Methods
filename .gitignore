@@ -1,18 +1,32 @@
-﻿# Python / Jupyter
-.ipynb_checkpoints/
-__pycache__/
-*.pyc
-
-# Local env files
+# Environments
+qc/
 .venv/
 .env
 
-# OS/editor noise
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Output of `qstateprep run --quick`
+results-quick/
+
+# LaTeX leftovers
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+
+# Editors and operating systems
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
-
-# Notebook-generated outputs (optional, regenerate locally)
-benchmark_results.csv
-scaling_results.csv
-vqsp_restarts_*.png
-scaling_*.png
