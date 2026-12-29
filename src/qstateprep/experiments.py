@@ -278,5 +278,6 @@ def save(frame: pd.DataFrame, name: str, folder: Path) -> Path:
         "python": platform.python_version(),
         **{p: version(p) for p in packages},
     }
-    (folder / "versions.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(info, indent=2) + "\n"
+    (folder / "versions.json").write_text(text, encoding="utf-8", newline="\n")
     return path
