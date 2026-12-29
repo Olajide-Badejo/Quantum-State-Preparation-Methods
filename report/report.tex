@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{../figures/}}
+\input{numbers}
+\makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother % plain \input breaks \bottomrule
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\Fideal}{F_\mathrm{ideal}}
+\newcommand{\Fnoisy}{F_\mathrm{noisy}}
+\newcommand{\Fest}{F_\mathrm{est}}
+\hypersetup{
+  pdftitle={Quantum State Preparation under Device Noise},
+  pdfauthor={Olajide Ayomide Badejo}}
+
+\title{Quantum State Preparation under Device Noise\\[0.3em]
+  \large Exact, structured and variational methods compared}
+\author{Olajide Ayomide Badejo\\ \small Ruhr-Universität Bochum}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\section{Introduction}
+
+Many quantum algorithms start from a state that is not $\ket{0\dots0}$. A chemistry simulation needs
+a trial wave function, a linear solver needs its right-hand side, and a quantum classifier needs its
+data. Somebody has to build a circuit that produces that state, and for a general state of $n$ qubits
+the circuit is long: the number of CNOT gates grows like $2^n$~\cite{shende2006,plesch2011}. On
+present hardware every one of those gates adds an error~\cite{preskill2018}. A circuit that is
+perfect on paper can therefore end up further from the target than a short circuit that only aims
+for something close to it.
+
+This report asks when that happens. More precisely:
+\begin{enumerate}
+  \item For a given device and a given kind of state, which preparation method gives the highest
+    fidelity after noise?
+  \item How much better would the hardware have to be before the answer changes?
+  \item Can the best method be picked in advance, from calibration data, without simulating or
+    running every candidate?
+\end{enumerate}
+
+An earlier version of this project, a course notebook from February 2026, asked the first question
+for up to five qubits and concluded that a shallow variational circuit beats exact synthesis at five
+qubits. Going through it again I found that several of its settings had decided the outcome.
+Section~\ref{sec:correction} takes them one at a time and shows what each did. The rest of the
+report covers new ground: more methods, states with structure, three devices, up to eight qubits, and
+\targetsPerCase{} targets for every setting instead of one.
+
+\section{Methods}
+\label{sec:methods}
+
+A target is a unit vector $\ket{\psi}=\sum_x a_x\ket{x}$ with $2^n$ complex amplitudes, given
+explicitly. Seven methods turn it into a circuit. Three are exact and work for any state. The other
+four have a knob that trades accuracy for circuit length.
+
+\paragraph{Isometry.} Qiskit's built-in \texttt{StatePreparation}~\cite{qiskit2024} follows the
+isometry decomposition of Iten et al.~\cite{iten2016}. With all qubits connected it used
+$2^n-n-1$ CNOTs for the random states tested here. This is what most users get by default.
+
+\paragraph{Multiplexed rotations.} The amplitudes are arranged in a binary tree, and each level of
+the tree becomes a rotation controlled by all qubits above it~\cite{grover2002,mottonen2005}. In
+Gray-code order a rotation with $k$ controls costs $2^k$ CNOTs, and neighbouring $R_y$ and $R_z$
+layers share one pair. The total is $2^{n+1}-2n-2$ CNOTs, or $2^n-2$ if all amplitudes are real and
+non-negative.
+
+\paragraph{Schmidt decomposition.} Cut the register in half and write
+\begin{equation}
+  \ket{\psi}=\sum_{j=1}^{r} s_j \ket{u_j}\ket{v_j}, \qquad s_1\ge s_2\ge\dots\ge s_r>0 .
+\end{equation}
+Plesch and Brukner~\cite{plesch2011} prepare the coefficients $s_j$ on one half, copy the index to
+the other half with CNOTs, and rotate each half into its Schmidt basis. For even $n$ the leading
+term is $\tfrac{23}{24}2^n$ CNOTs. My version also moves the free phases of two-qubit blocks into the
+coefficient register, so that such a block needs two CNOTs instead of three.
+
+\paragraph{Low-rank Schmidt.} Keeping only the $\chi$ largest coefficients gives a smaller circuit
+with $\Fideal=\sum_{j\le \chi}s_j^2$. Araujo et al.~\cite{araujo2024} studied this trade and found
+that on noisy processors the approximation often wins.
+
+\paragraph{Matrix product state.} A state with little entanglement across every cut can be written
+as a matrix product state with bond dimension $\chi$ and prepared by a staircase of gates on
+$\log_2\chi+1$ neighbouring qubits~\cite{schon2005}. For $\chi=2$ this takes $2n-3$ CNOTs, all of
+them between neighbours.
+
+\paragraph{Largest amplitudes.} Keep the $k$ largest amplitudes and drop the rest. The result is
+prepared with the merging algorithm of Gleinig and Hoefler~\cite{gleinig2021}, which needs $O(kn)$
+CNOTs. It is exact if the target has only $k$ non-zero amplitudes.
+
+\paragraph{Variational.} Layers of $R_y$ and $R_z$ on every qubit alternate with a chain of CNOTs
+between neighbours, in the style of hardware-efficient circuits~\cite{kandala2017,cerezo2021}. Depth
+$d$ means $d$ rotation layers, $2nd$ angles and $(n-1)(d-1)$ CNOTs. The angles minimise
+$1-|\langle\psi|\phi(\theta)\rangle|^2$ with L-BFGS~\cite{byrd1995}, using exact gradients from one
+forward and one backward pass~\cite{jones2020} and up to six random starts. The depths tried run from
+1 to $2n$; above $n+1$ only every second depth is tried.
+
+\medskip
+All four approximate methods use the full list of amplitudes on a classical computer. They save quantum
+gates, not classical memory.
+
+\section{Setup}
+\label{sec:setup}
+
+\subsection{Target states}
+
+Four families are used, each with \targetsPerCase{} seeded instances per qubit number.
+\emph{Random} states are drawn from the Haar measure and have no structure. \emph{Sparse} states have
+$n$ random complex amplitudes at random positions. \emph{Ising} states are ground states of an open
+transverse-field chain with couplings and fields drawn from $[0.5,1.5]$. \emph{Smooth} states hold the
+square root of a two-peak probability distribution on a grid, as one would load for Monte Carlo
+integration.
+
+\subsection{Devices and noise}
+
+The three devices are calibration snapshots shipped with Qiskit's IBM runtime package
+(Table~\ref{tab:devices}). Simulating all 127 or 156 qubits is not possible, and not needed either: for
+each $n$ I pick the connected chain of $n$ qubits with the lowest total gate error and build an
+$n$-qubit device from it that keeps the measured error rates, gate times and coherence times. Manila
+has only five qubits.
+
+\begin{table}[tb]
+\centering
+\caption{Averages over the chain used for the largest size simulated on each device. Errors are
+average gate infidelities.}
+\label{tab:devices}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Device & Qubits used & Two-qubit gate & Error & Time (ns) & $T_1$ (\textmu s) & $T_2$ (\textmu s) \\
+\midrule
+\rows{table_devices}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Circuits are compiled with optimisation level~2. Routing is partly random, so four seeds are tried and
+the circuit with the fewest two-qubit gates is kept; every method gets the same treatment. The
+compiled circuit is then scheduled as late as possible, which turns waiting time into explicit delays.
+The noise model applies depolarising and relaxation errors to each gate, scaled to its measured error,
+and relaxation to every delay. The final density matrix $\rho$ is computed exactly, without sampling.
+
+\subsection{Measures}
+
+The score is the state fidelity $\Fnoisy=\bra{\psi}\rho\ket{\psi}$~\cite{jozsa1994,nielsenchuang2010}.
+The fidelity of the same circuit without noise is called $\Fideal$. Means come with 95\% bootstrap
+intervals over the \targetsPerCase{} targets. Readout errors are not part of this score, because they affect
+the measurement and not the prepared state.
+
+The first version also reported how well the measured bit strings match the ideal distribution. That
+number needs care. Between a large random state and completely uniform noise the overlap
+$\sum_x\sqrt{p_xq_x}$ used there is already $\sqrt{\pi}/2\approx0.89$, so a high value says very little. The
+result files contain its square, rescaled so that uniform output scores zero, in the way proposed by Lubinski
+et al.~\cite{lubinski2023}. The discussion below uses the state fidelity only.
+
+\subsection{Picking the level without a simulation}
+\label{sec:rule}
+
+Four of the methods come with a knob, and someone with a real device cannot look up which setting
+gives the best $\Fnoisy$. So the choice has to be made from calibration data. Each gate $g$ with reported
+error $e_g$ on a $d$-dimensional space keeps the state intact with probability
+$1-e_g(d+1)/d$. A qubit that waits for a time $t$ keeps it with
+\begin{equation}
+  f(t)=\tfrac14\left(1+e^{-t/T_1}+2e^{-t/T_2}\right).
+\end{equation}
+Multiplying these factors over all gates and delays gives the chance $P$ that nothing goes wrong, and
+\begin{equation}
+  \Fest=\Fideal\,P
+  \label{eq:estimate}
+\end{equation}
+estimates the noisy fidelity. No gate is taken to be better than the relaxation during its own
+duration, and waiting before the first gate is free, because a qubit in $\ket{0}$ has nothing to lose. Every comparison in this report, for exact and approximate methods alike, uses the candidate
+with the highest $\Fest$, not the one that turned out best. How much this gives away is measured in
+Section~\ref{sec:estimate}.
+
+\input{results}
+
+\begin{thebibliography}{99}
+\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{araujo2024} I.~F. Araujo, C. Blank, I.~C.~S. Araújo and A.~J. da Silva, Low-rank quantum
+  state preparation, \emph{IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst.} \textbf{43}, 161
+  (2024).
+\bibitem{byrd1995} R.~H. Byrd, P. Lu, J. Nocedal and C. Zhu, A limited memory algorithm for bound
+  constrained optimization, \emph{SIAM J. Sci. Comput.} \textbf{16}, 1190 (1995).
+\bibitem{cerezo2021} M. Cerezo et al., Variational quantum algorithms, \emph{Nat. Rev. Phys.}
+  \textbf{3}, 625 (2021).
+\bibitem{gleinig2021} N. Gleinig and T. Hoefler, An efficient algorithm for sparse quantum state
+  preparation, in \emph{58th ACM/IEEE Design Automation Conference}, p.~433 (2021).
+\bibitem{grover2002} L. Grover and T. Rudolph, Creating superpositions that correspond to efficiently
+  integrable probability distributions, arXiv:quant-ph/0208112 (2002).
+\bibitem{havlicek2019} V. Havlíček et al., Supervised learning with quantum-enhanced feature spaces,
+  \emph{Nature} \textbf{567}, 209 (2019).
+\bibitem{iten2016} R. Iten, R. Colbeck, I. Kukuljan, J. Home and M. Christandl, Quantum circuits for
+  isometries, \emph{Phys. Rev. A} \textbf{93}, 032318 (2016).
+\bibitem{qiskit2024} A. Javadi-Abhari et al., Quantum computing with Qiskit, arXiv:2405.08810 (2024).
+\bibitem{jones2020} T. Jones and J. Gacon, Efficient calculation of gradients in classical simulations
+  of variational quantum algorithms, arXiv:2009.02823 (2020).
+\bibitem{jozsa1994} R. Jozsa, Fidelity for mixed quantum states, \emph{J. Mod. Opt.} \textbf{41}, 2315
+  (1994).
+\bibitem{kandala2017} A. Kandala et al., Hardware-efficient variational quantum eigensolver for small
+  molecules and quantum magnets, \emph{Nature} \textbf{549}, 242 (2017).
+\bibitem{lubinski2023} T. Lubinski et al., Application-oriented performance benchmarks for quantum
+  computing, \emph{IEEE Trans. Quantum Eng.} \textbf{4}, 1 (2023).
+\bibitem{mcclean2018} J.~R. McClean, S. Boixo, V.~N. Smelyanskiy, R. Babbush and H. Neven, Barren
+  plateaus in quantum neural network training landscapes, \emph{Nat. Commun.} \textbf{9}, 4812 (2018).
+\bibitem{mottonen2005} M. Möttönen, J.~J. Vartiainen, V. Bergholm and M.~M. Salomaa, Transformation of
+  quantum states using uniformly controlled rotations, \emph{Quantum Inf. Comput.} \textbf{5}, 467
+  (2005).
+\bibitem{nielsenchuang2010} M.~A. Nielsen and I.~L. Chuang, \emph{Quantum Computation and Quantum
+  Information}, 10th anniversary edition, Cambridge University Press (2010).
+\bibitem{plesch2011} M. Plesch and Č. Brukner, Quantum-state preparation with universal gate
+  decompositions, \emph{Phys. Rev. A} \textbf{83}, 032302 (2011).
+\bibitem{preskill2018} J. Preskill, Quantum computing in the NISQ era and beyond, \emph{Quantum}
+  \textbf{2}, 79 (2018).
+\bibitem{schon2005} C. Schön, E. Solano, F. Verstraete, J.~I. Cirac and M.~M. Wolf, Sequential
+  generation of entangled multiqubit states, \emph{Phys. Rev. Lett.} \textbf{95}, 110503 (2005).
+\bibitem{shende2006} V.~V. Shende, S.~S. Bullock and I.~L. Markov, Synthesis of quantum-logic circuits,
+  \emph{IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst.} \textbf{25}, 1000 (2006).
+\bibitem{sun2023} X. Sun, G. Tian, S. Yang, P. Yuan and S. Zhang, Asymptotically optimal circuit depth
+  for quantum state preparation and general unitary synthesis, \emph{IEEE Trans. Comput.-Aided Des.
+  Integr. Circuits Syst.} \textbf{42}, 3301 (2023).
+\bibitem{zang2025} O. Zang, G. Barrué and T. Quertier, Benchmarking data encoding methods in quantum
+  machine learning, arXiv:2505.14295 (2025).
+\end{thebibliography}
+
+\end{document}

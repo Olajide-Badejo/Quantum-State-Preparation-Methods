@@ -1,0 +1,304 @@
+\section{What was wrong with the first comparison}
+\label{sec:correction}
+
+The first version compared exact synthesis with a variational circuit on Manila. Figure~\ref{fig:correction}
+starts from its settings, with five-qubit random targets, and corrects them one after the other. With the old
+settings the new code gives back the fidelities printed in the old report for the exact circuits to six
+digits, so both programs measure the same thing. ``Exact'' in this section is the isometry circuit, as it was
+then.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.86\linewidth]{correction}
+\caption{Mean fidelity over 20 five-qubit random targets on Manila while the settings of the first version are
+replaced from left to right. The variational depth is 2, 3 or 4, picked by the rule of
+Section~\ref{sec:rule} in every column. The 95\% intervals are no larger than the markers.}
+\label{fig:correction}
+\end{figure}
+
+\paragraph{Compiler.} The first version compiled at optimisation level~0, which turns off almost all
+simplification and routes in the plainest possible way. The exact circuit then has \exactOldGates{} CNOTs. At
+level~2, the usual setting, \exactCompilerGates{} are enough, and the fidelity goes from \exactOld{} to
+\exactCompiler{}. The variational circuit only has gates between neighbours, so it gains nothing. With this
+one change the ranking flips: exact synthesis is ahead, \exactCompiler{} to \variationalCompiler{} on average
+and on \compilerExactAhead{} of the 20 targets.
+
+\paragraph{Training.} The variational circuits were trained with COBYLA, stopped after 80 evaluations. At
+depth~4 there are 40 angles, so the optimiser had barely finished exploring one step in each direction. More
+depth even looked harmful, because the larger problem was further from done when it was cut off: the ideal
+fidelity was \idealCappedTwo{} at depth~2 and \idealCappedFour{} at depth~4. Trained to convergence, the same
+circuits reach \idealTrainedTwo{} and \idealTrainedFour{}. The ranking flips back, now by a wide margin.
+
+\paragraph{Idle time.} Aer adds relaxation to gates but not to a qubit that waits, unless the waiting is
+written into the circuit. The first version did not do that. Long circuits wait the most, so the exact method
+loses more (\exactTraining{} to \exactIdle{}) than the variational one (\variationalTraining{} to
+\variationalIdle{}).
+
+\medskip The old headline, that the variational circuit wins at five qubits, turns out to be right. The
+evidence for it was not: it came from a badly compiled opponent and an untrained winner, two errors that
+happened to pull in opposite directions. A better exact circuit does not change this either: the Schmidt
+circuit of Section~\ref{sec:methods} reaches \manilaHaarFiveExact{} under the final settings.
+
+\section{Results}
+
+\subsection{Gate counts}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.94\linewidth]{gate_counts}
+\caption{CNOT gates with all qubits connected and no noise, averaged over five targets. The real,
+non-negative amplitudes of the smooth states halve the cost of the multiplexed circuit, and from eight
+qubits on some of its angles are so small that the compiler drops them. The controlled tree is the hand-written construction from the first version.}
+\label{fig:counts}
+\end{figure}
+
+Figure~\ref{fig:counts} shows the size of each circuit before any device is involved. All exact methods grow
+like $2^n$ and differ by a constant. For ten-qubit random states the Schmidt circuit is the shortest with
+\cnotsSchmidtTen{} CNOTs, ahead of the isometry with \cnotsIsometryTen{} and the multiplexed rotations with
+\cnotsMultiplexedTen{}. Its lead depends on whether $n$ is even, since the two halves then have equal size; at
+nine qubits the isometry is slightly shorter.
+
+The figure also shows what a careless construction costs. The first version built the amplitude tree with one
+multi-controlled rotation per node. For a five-qubit smooth state that takes \cnotsTreeFive{} CNOTs, and the
+multiplexed form of the very same tree takes \cnotsMultiplexedRealFive{}.
+
+A matrix product circuit with bond dimension~2 needs 17 CNOTs at ten qubits. Whether that is any use depends
+on how well such a state can match the target, which is the subject of the next section.
+
+\subsection{Exact against approximate}
+\label{sec:benchmark}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.93\linewidth]{benchmark}
+\caption{Mean fidelity of the best exact and the best approximate method, each picked with the calibration
+rule of Section~\ref{sec:rule}. Shaded bands are 95\% intervals over \targetsPerCase{} targets and are
+often too narrow to see.}
+\label{fig:benchmark}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{The values behind Figure~\ref{fig:benchmark} for the two larger devices.}
+\label{tab:benchmark}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+State & Method & $n=3$ & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+\rows{table_benchmark}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main experiment covers \benchmarkTargets{} targets, three devices and every method at every level, which
+makes \benchmarkRows{} simulated circuits. Figure~\ref{fig:benchmark} and Table~\ref{tab:benchmark} compare
+the best exact method with the best approximate one on the same targets.
+
+At three qubits it does not matter which one is used: the averages differ by at most \threeQubitGap{}. At four
+qubits a small gap opens for the Ising and smooth states. From five qubits on, the approximate method is ahead
+on every single target, \largeWins{} out of \largeCases{}, and the gap becomes large. For eight-qubit random
+states on Sherbrooke the best exact circuit is left with a fidelity of \sherbrookeHaarEightExact{}, which
+means the target is gone, while the approximate one reaches \sherbrookeHaarEightTailored{}. For Ising ground
+states the two numbers are \sherbrookeIsingEightExact{} and \sherbrookeIsingEightTailored{}.
+
+``Approximate'' describes the method here, not always the result. A knob can be turned up until the circuit is
+exact, and in \solvedCases{} of the \pairedCases{} comparisons the rule did pick such a setting, mostly for
+three and four qubits and for sparse states. From five qubits on this happened \solvedLargeCases{} times out
+of \largeCases{}.
+
+For larger systems the structure of the state decides how much survives. Going from five to eight qubits, the
+approximate fidelity on Marrakesh drops from \marrakeshHaarFiveTailored{} to \marrakeshHaarEightTailored{} for
+random states but only from \marrakeshIsingFiveTailored{} to \marrakeshIsingEightTailored{} for Ising states.
+The random targets are the harshest test and also the least realistic one, because states that come up in
+applications nearly always have some structure.
+
+\subsection{Which method to use}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.97\linewidth]{methods}
+\caption{Mean fidelity of each method for six-qubit targets, with the level picked by the calibration rule.}
+\label{fig:methods}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{How often the calibration rule picks each method, in percent of all targets and devices. ``Exact''
+combines the three exact methods.}
+\label{tab:choice}
+\small
+\begin{tabular}{llccccc}
+\toprule
+State & Qubits & Exact & Low-rank & Matrix product & Largest ampl. & Variational \\
+\midrule
+\rows{table_choice}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:methods} breaks the six-qubit results down by method, and Table~\ref{tab:choice} shows what
+the rule picks.
+
+The variational circuit is the best all-round choice from five qubits on. Part of the reason is that it fits
+the hardware: all its CNOTs act on neighbours, so routing adds nothing. Six-qubit random states show how much
+that is worth. At depth~11 the variational circuit is exact, so it can be compared with the exact methods
+directly. On Sherbrooke it reaches \sherbrookeFullDepth{}, against \sherbrookeHaarSixExact{} for the best
+exact construction. Accepting a small error on top, with the depth picked by the rule, raises this to
+\sherbrookeHaarSixTailored{}. So \sherbrookeWiringShare{}\% of the gain comes from the layout of the circuit
+and the rest from the approximation; on Marrakesh the layout accounts for \marrakeshWiringShare{}\%.
+
+At three and four qubits the choice is mixed, and other methods do as well without any training. A three-qubit
+state, for example, never needs more than bond dimension~2, so the matrix product circuit is already exact
+with three CNOTs.
+
+For Ising and smooth states a matrix product circuit comes close to the variational one. On Sherbrooke with
+eight qubits it reaches \meanIsingEightMps{} and \meanSmoothEightMps{}, against \meanIsingEightVariational{}
+and \meanSmoothEightVariational{} for the variational one. It needs no optimisation, only a few singular value
+decompositions, which makes it the more practical choice when there are many states to prepare.
+
+For sparse states I expected the dedicated method to win, and it did not. With six qubits on Sherbrooke it
+reaches \meanSparseSixSparse{} and the variational circuit \meanSparseSixVariational{}. Its gates connect
+distant qubits, and on a chain each of those has to be routed. With all qubits connected the order could well
+be different.
+
+Among the exact methods the rule picked the Schmidt circuit for \schmidtPicks{} of \pairedCases{} targets. For six-qubit random states on
+Sherbrooke it reaches \meanHaarSixSchmidt{}, the Qiskit default \meanHaarSixIsometry{}. The rule is not always
+right about this pair: the default turned out better on \isometryBetter{} of \pairedCases{} targets, nearly
+all of them with an odd number of qubits, where the Schmidt circuit has two halves of different size.
+
+\subsection{How deep must the variational circuit be?}
+\label{sec:training}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.74\linewidth]{trainability}
+\caption{Infidelity left after training on random targets, without noise. Each point is the median of ten
+targets. Training stops once the infidelity is below $10^{-7}$, which sets the floor on the right.}
+\label{fig:training}
+\end{figure}
+
+A normalised state of $n$ qubits has $2^{n+1}-2$ real parameters once the global phase is removed. The
+variational circuit has $2nd$. Figure~\ref{fig:training} shows that this simple count decides whether training
+succeeds. With fewer angles than the state has parameters no run got down to the stopping threshold, although
+the error is already tiny when only two angles are missing (five qubits, depth~6). With at least as many
+angles, every one of the \trainedRuns{} runs came within $10^{-6}$ of the target, nearly always from the first
+random start (\trainedStarts{} starts in total).
+
+The count also marks the limit of the method. Preparing a random state exactly takes a depth of about $2^n/n$
+and therefore about $2^n$ CNOTs, the same growth as every exact method. What the variational circuit saves is
+routing, since all of its gates act on neighbours. Vanishing gradients~\cite{mcclean2018} caused no trouble
+here, but six qubits are too few to say anything about larger systems.
+
+\subsection{How good must the hardware get?}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.94\linewidth]{noise_sweep}
+\caption{Six-qubit targets on Sherbrooke with all error rates multiplied, and all coherence times divided, by
+the factor on the horizontal axis. The dashed line is the device as calibrated.}
+\label{fig:sweep}
+\end{figure}
+
+One would expect exact synthesis to take over once gates are good enough, and the first version recommended it
+for that case. Figure~\ref{fig:sweep} shows no such crossing for six qubits, even with errors a thousand times
+smaller. The curves only move together: for random states the fidelities are \haarSweepTenthExact{} and
+\haarSweepTenthTailored{} at a tenth of the noise, \haarSweepHundredthExact{} and
+\haarSweepHundredthTailored{} at a hundredth, and \haarSweepThousandthExact{} and
+\haarSweepThousandthTailored{} at a thousandth.
+
+The reason follows from Section~\ref{sec:training}. As the noise goes down, the rule picks deeper variational
+circuits, and at depth~11 such a circuit prepared every six-qubit random target almost exactly with
+\lowNoiseVariationalGates{} CNOTs. The Schmidt circuit needs \lowNoiseSchmidtGates{} after routing. At low
+noise, then, what still separates the two groups is whether a circuit respects the connectivity of the device.
+
+\subsection{Can the choice be made in advance?}
+\label{sec:estimate}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.97\linewidth]{estimate}
+\caption{Estimated against simulated fidelity for all \benchmarkRows{} circuits. The dashed line marks perfect
+agreement.}
+\label{fig:estimate}
+\end{figure}
+
+The estimate of Equation~\eqref{eq:estimate} takes no simulation of the noise, only a sum over the gates of
+the compiled circuit. Figure~\ref{fig:estimate} compares it with the simulated value. It is almost always a little too low, since it counts every error as a complete loss while in truth part of
+the damaged state still overlaps with the target. On average it is \estimateGap{} too low, in the worst case
+\estimateGapMax{}. In \estimateTooHigh{} circuits it is too high, but never by more than \estimateOver{}. The
+correlation is \estimateCorrelation{}.
+
+What counts in practice is whether it picks the right circuit. For each target I compared the fidelity of the
+circuit it picks with the best one found by simulating all of them. The average loss is \selectionLoss{}, the
+largest \selectionMax{}, and for \selectionShare{}\% of the targets it is at most 0.01. For circuits of this
+size, calibration data are enough to make the choice.
+
+\subsection{Encoding classical data}
+
+\begin{table}[tb]
+\centering
+\caption{Two-qubit gates and noisy fidelity of the data encoders on Sherbrooke, averaged over 20 random inputs.
+Fidelity is measured against the encoder's own noise-free output.}
+\label{tab:encodings}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{$n=4$} & \multicolumn{2}{c}{$n=6$} & \multicolumn{2}{c}{$n=8$} \\
+Encoder & gates & fidelity & gates & fidelity & gates & fidelity \\
+\midrule
+\rows{table_encodings}
+\bottomrule
+\end{tabular}
+\end{table}
+
+An encoder has a fixed circuit whose angles are set by the data, so there is no target to approximate. The
+only question is how much of its output survives. Table~\ref{tab:encodings} covers the common choices, which
+Zang et al.~\cite{zang2025} compare on learning tasks. Basis and angle encoding use no two-qubit gates and
+lose almost nothing. The IQP encoder of Havlíček et al.~\cite{havlicek2019} couples every pair of qubits,
+which is costly on a chain: at eight qubits its fidelity is down to about one eighth. Amplitude encoding is
+exact state preparation of a real vector and has the same problem as the exact methods above.
+
+The first version scaled every sample by its own minimum and maximum before encoding it. The inputs
+$(0.1,0.2,0.3)$ and $(10,20,30)$ then give the same quantum state, and a classifier could never tell them
+apart. The scaling now uses the range of each feature over the whole data set.
+
+\section{Limits}
+
+\begin{itemize}
+  \item Everything here is simulated. The noise model has gate errors, relaxation and readout, but no
+    crosstalk, no drift and no coherent errors. Real devices will do worse, and long circuits probably suffer the
+    most.
+  \item The calibration data are single snapshots, and only the best chain of each device is used.
+  \item All methods read the full list of $2^n$ amplitudes. For the matrix product method there are ways around
+    that if the state is given in compressed form; I did not test them.
+  \item Training costs time on a classical computer, about two seconds on one core for the deepest eight-qubit
+    circuits, and it has to be repeated for each new state. The comparison does not charge for this.
+  \item The depth was capped at $2n$. For eight-qubit random states on Marrakesh the rule picked depth~15 or~16 every
+    time, so a deeper circuit might do slightly better there.
+  \item Methods that use extra qubits to cut the depth~\cite{sun2023} were left out.
+\end{itemize}
+
+\section{Conclusion}
+
+For the three devices simulated here, approximate preparation is the better choice from five qubits on, for
+every kind of state tested. Below that the two groups are nearly equal and one can take whichever
+is simplest.
+
+For states with little entanglement, a matrix product circuit is close to the best result and needs no
+training. For everything else a variational circuit with neighbour gates did best, provided it is trained with
+gradients until it converges. Its depth can be chosen from calibration data: compile each candidate, multiply
+the success probabilities of its gates and delays, and take the highest product with the ideal fidelity.
+
+Better hardware narrows the gap but does not reverse it at six qubits, because a deep enough variational
+circuit is exact and still shorter than the routed exact constructions. Two things would be worth doing next:
+an exact method designed for a chain from the start, and a test of the calibration rule on a real device.
+
+\section*{Code and data}
+
+The code, the result files and the source of this report are available at
+\begin{center}
+\url{https://github.com/Olajide-Badejo/Quantum-State-Preparation-Methods}
+\end{center}
+The command \texttt{qstateprep run} repeats all experiments. \texttt{qstateprep figures} then redraws the figures
+and updates the tables and the measured values quoted in the text. The first version is kept there under the tag \texttt{V1.0}.

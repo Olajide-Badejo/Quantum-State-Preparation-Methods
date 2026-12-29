@@ -1,0 +1,796 @@
+family,n,seed,method,cnots,depth
+haar,2,0,isometry,1,3
+haar,2,0,multiplexed,2,5
+haar,2,0,schmidt,1,3
+haar,2,0,mps (bond 2),1,3
+haar,2,1,isometry,1,3
+haar,2,1,multiplexed,2,5
+haar,2,1,schmidt,1,3
+haar,2,1,mps (bond 2),1,3
+haar,2,2,isometry,1,3
+haar,2,2,multiplexed,2,5
+haar,2,2,schmidt,1,3
+haar,2,2,mps (bond 2),1,3
+haar,2,3,isometry,1,3
+haar,2,3,multiplexed,2,5
+haar,2,3,schmidt,1,3
+haar,2,3,mps (bond 2),1,3
+haar,2,4,isometry,1,3
+haar,2,4,multiplexed,2,5
+haar,2,4,schmidt,1,3
+haar,2,4,mps (bond 2),1,3
+haar,3,0,isometry,4,9
+haar,3,0,multiplexed,8,17
+haar,3,0,schmidt,3,7
+haar,3,0,mps (bond 2),3,7
+haar,3,1,isometry,4,9
+haar,3,1,multiplexed,8,17
+haar,3,1,schmidt,3,7
+haar,3,1,mps (bond 2),3,7
+haar,3,2,isometry,4,9
+haar,3,2,multiplexed,8,17
+haar,3,2,schmidt,3,7
+haar,3,2,mps (bond 2),3,7
+haar,3,3,isometry,4,9
+haar,3,3,multiplexed,8,17
+haar,3,3,schmidt,3,7
+haar,3,3,mps (bond 2),3,7
+haar,3,4,isometry,4,9
+haar,3,4,multiplexed,8,17
+haar,3,4,schmidt,3,7
+haar,3,4,mps (bond 2),3,7
+haar,4,0,isometry,11,23
+haar,4,0,multiplexed,22,45
+haar,4,0,schmidt,7,9
+haar,4,0,mps (bond 2),5,11
+haar,4,1,isometry,11,23
+haar,4,1,multiplexed,22,45
+haar,4,1,schmidt,7,9
+haar,4,1,mps (bond 2),5,11
+haar,4,2,isometry,11,23
+haar,4,2,multiplexed,22,45
+haar,4,2,schmidt,7,9
+haar,4,2,mps (bond 2),5,11
+haar,4,3,isometry,11,23
+haar,4,3,multiplexed,22,45
+haar,4,3,schmidt,7,9
+haar,4,3,mps (bond 2),5,11
+haar,4,4,isometry,11,23
+haar,4,4,multiplexed,22,45
+haar,4,4,schmidt,7,9
+haar,4,4,mps (bond 2),5,11
+haar,5,0,isometry,26,53
+haar,5,0,multiplexed,52,105
+haar,5,0,schmidt,24,43
+haar,5,0,mps (bond 2),7,15
+haar,5,1,isometry,26,53
+haar,5,1,multiplexed,52,105
+haar,5,1,schmidt,24,43
+haar,5,1,mps (bond 2),7,15
+haar,5,2,isometry,26,53
+haar,5,2,multiplexed,52,105
+haar,5,2,schmidt,24,43
+haar,5,2,mps (bond 2),7,15
+haar,5,3,isometry,26,53
+haar,5,3,multiplexed,52,105
+haar,5,3,schmidt,24,43
+haar,5,3,mps (bond 2),7,15
+haar,5,4,isometry,26,53
+haar,5,4,multiplexed,52,105
+haar,5,4,schmidt,24,43
+haar,5,4,mps (bond 2),7,15
+haar,6,0,isometry,57,115
+haar,6,0,multiplexed,114,229
+haar,6,0,schmidt,45,49
+haar,6,0,mps (bond 2),9,19
+haar,6,1,isometry,57,115
+haar,6,1,multiplexed,114,229
+haar,6,1,schmidt,45,49
+haar,6,1,mps (bond 2),9,19
+haar,6,2,isometry,57,115
+haar,6,2,multiplexed,114,229
+haar,6,2,schmidt,45,49
+haar,6,2,mps (bond 2),9,19
+haar,6,3,isometry,57,115
+haar,6,3,multiplexed,114,229
+haar,6,3,schmidt,45,49
+haar,6,3,mps (bond 2),9,19
+haar,6,4,isometry,57,115
+haar,6,4,multiplexed,114,229
+haar,6,4,schmidt,45,49
+haar,6,4,mps (bond 2),9,19
+haar,7,0,isometry,120,241
+haar,7,0,multiplexed,240,481
+haar,7,0,schmidt,121,199
+haar,7,0,mps (bond 2),11,23
+haar,7,1,isometry,120,241
+haar,7,1,multiplexed,240,481
+haar,7,1,schmidt,121,199
+haar,7,1,mps (bond 2),11,23
+haar,7,2,isometry,120,241
+haar,7,2,multiplexed,240,481
+haar,7,2,schmidt,121,199
+haar,7,2,mps (bond 2),11,23
+haar,7,3,isometry,120,241
+haar,7,3,multiplexed,240,481
+haar,7,3,schmidt,121,199
+haar,7,3,mps (bond 2),11,23
+haar,7,4,isometry,120,241
+haar,7,4,multiplexed,240,481
+haar,7,4,schmidt,121,199
+haar,7,4,mps (bond 2),11,23
+haar,8,0,isometry,247,495
+haar,8,0,multiplexed,494,989
+haar,8,0,schmidt,205,213
+haar,8,0,mps (bond 2),13,27
+haar,8,1,isometry,247,495
+haar,8,1,multiplexed,494,989
+haar,8,1,schmidt,205,213
+haar,8,1,mps (bond 2),13,27
+haar,8,2,isometry,247,495
+haar,8,2,multiplexed,494,989
+haar,8,2,schmidt,205,213
+haar,8,2,mps (bond 2),13,27
+haar,8,3,isometry,247,495
+haar,8,3,multiplexed,494,989
+haar,8,3,schmidt,205,213
+haar,8,3,mps (bond 2),13,27
+haar,8,4,isometry,247,495
+haar,8,4,multiplexed,494,989
+haar,8,4,schmidt,205,213
+haar,8,4,mps (bond 2),13,27
+haar,9,0,isometry,502,1005
+haar,9,0,multiplexed,1004,2009
+haar,9,0,schmidt,533,861
+haar,9,0,mps (bond 2),15,31
+haar,9,1,isometry,502,1005
+haar,9,1,multiplexed,1004,2009
+haar,9,1,schmidt,533,861
+haar,9,1,mps (bond 2),15,31
+haar,9,2,isometry,502,1005
+haar,9,2,multiplexed,1004,2009
+haar,9,2,schmidt,533,861
+haar,9,2,mps (bond 2),15,31
+haar,9,3,isometry,502,1005
+haar,9,3,multiplexed,1004,2009
+haar,9,3,schmidt,533,861
+haar,9,3,mps (bond 2),15,31
+haar,9,4,isometry,502,1005
+haar,9,4,multiplexed,1004,2009
+haar,9,4,schmidt,533,861
+haar,9,4,mps (bond 2),15,31
+haar,10,0,isometry,1013,2027
+haar,10,0,multiplexed,2026,4053
+haar,10,0,schmidt,877,891
+haar,10,0,mps (bond 2),17,35
+haar,10,1,isometry,1013,2027
+haar,10,1,multiplexed,2026,4053
+haar,10,1,schmidt,877,891
+haar,10,1,mps (bond 2),17,35
+haar,10,2,isometry,1013,2027
+haar,10,2,multiplexed,2026,4053
+haar,10,2,schmidt,877,891
+haar,10,2,mps (bond 2),17,35
+haar,10,3,isometry,1013,2027
+haar,10,3,multiplexed,2026,4053
+haar,10,3,schmidt,877,891
+haar,10,3,mps (bond 2),17,35
+haar,10,4,isometry,1013,2027
+haar,10,4,multiplexed,2026,4053
+haar,10,4,schmidt,877,891
+haar,10,4,mps (bond 2),17,35
+ising,2,0,isometry,1,3
+ising,2,0,multiplexed,2,4
+ising,2,0,schmidt,1,3
+ising,2,0,mps (bond 2),1,3
+ising,2,1,isometry,1,3
+ising,2,1,multiplexed,2,4
+ising,2,1,schmidt,1,3
+ising,2,1,mps (bond 2),1,3
+ising,2,2,isometry,1,3
+ising,2,2,multiplexed,2,4
+ising,2,2,schmidt,1,3
+ising,2,2,mps (bond 2),1,3
+ising,2,3,isometry,1,3
+ising,2,3,multiplexed,2,4
+ising,2,3,schmidt,1,3
+ising,2,3,mps (bond 2),1,3
+ising,2,4,isometry,1,3
+ising,2,4,multiplexed,2,4
+ising,2,4,schmidt,1,3
+ising,2,4,mps (bond 2),1,3
+ising,3,0,isometry,4,9
+ising,3,0,multiplexed,6,10
+ising,3,0,schmidt,3,7
+ising,3,0,mps (bond 2),3,7
+ising,3,1,isometry,4,9
+ising,3,1,multiplexed,6,10
+ising,3,1,schmidt,3,7
+ising,3,1,mps (bond 2),3,7
+ising,3,2,isometry,4,9
+ising,3,2,multiplexed,6,10
+ising,3,2,schmidt,3,7
+ising,3,2,mps (bond 2),3,7
+ising,3,3,isometry,4,9
+ising,3,3,multiplexed,6,10
+ising,3,3,schmidt,3,7
+ising,3,3,mps (bond 2),3,7
+ising,3,4,isometry,4,9
+ising,3,4,multiplexed,6,10
+ising,3,4,schmidt,3,7
+ising,3,4,mps (bond 2),3,7
+ising,4,0,isometry,11,23
+ising,4,0,multiplexed,14,22
+ising,4,0,schmidt,7,9
+ising,4,0,mps (bond 2),5,11
+ising,4,1,isometry,11,23
+ising,4,1,multiplexed,14,22
+ising,4,1,schmidt,7,9
+ising,4,1,mps (bond 2),5,11
+ising,4,2,isometry,11,23
+ising,4,2,multiplexed,14,22
+ising,4,2,schmidt,7,9
+ising,4,2,mps (bond 2),5,11
+ising,4,3,isometry,11,23
+ising,4,3,multiplexed,14,22
+ising,4,3,schmidt,7,9
+ising,4,3,mps (bond 2),5,11
+ising,4,4,isometry,11,23
+ising,4,4,multiplexed,14,22
+ising,4,4,schmidt,7,9
+ising,4,4,mps (bond 2),5,11
+ising,5,0,isometry,26,53
+ising,5,0,multiplexed,30,46
+ising,5,0,schmidt,20,34
+ising,5,0,mps (bond 2),7,15
+ising,5,1,isometry,26,53
+ising,5,1,multiplexed,30,46
+ising,5,1,schmidt,20,34
+ising,5,1,mps (bond 2),7,15
+ising,5,2,isometry,26,52
+ising,5,2,multiplexed,30,46
+ising,5,2,schmidt,20,34
+ising,5,2,mps (bond 2),7,15
+ising,5,3,isometry,26,53
+ising,5,3,multiplexed,30,46
+ising,5,3,schmidt,20,34
+ising,5,3,mps (bond 2),7,15
+ising,5,4,isometry,26,53
+ising,5,4,multiplexed,30,46
+ising,5,4,schmidt,20,34
+ising,5,4,mps (bond 2),7,15
+ising,6,0,isometry,57,114
+ising,6,0,multiplexed,62,94
+ising,6,0,schmidt,39,43
+ising,6,0,mps (bond 2),9,19
+ising,6,1,isometry,57,114
+ising,6,1,multiplexed,62,94
+ising,6,1,schmidt,39,43
+ising,6,1,mps (bond 2),9,19
+ising,6,2,isometry,57,115
+ising,6,2,multiplexed,62,94
+ising,6,2,schmidt,39,43
+ising,6,2,mps (bond 2),9,19
+ising,6,3,isometry,57,114
+ising,6,3,multiplexed,62,94
+ising,6,3,schmidt,39,43
+ising,6,3,mps (bond 2),9,19
+ising,6,4,isometry,57,114
+ising,6,4,multiplexed,62,94
+ising,6,4,schmidt,39,43
+ising,6,4,mps (bond 2),9,19
+ising,7,0,isometry,120,239
+ising,7,0,multiplexed,126,190
+ising,7,0,schmidt,102,168
+ising,7,0,mps (bond 2),11,23
+ising,7,1,isometry,120,240
+ising,7,1,multiplexed,126,190
+ising,7,1,schmidt,106,172
+ising,7,1,mps (bond 2),11,23
+ising,7,2,isometry,120,238
+ising,7,2,multiplexed,126,190
+ising,7,2,schmidt,104,167
+ising,7,2,mps (bond 2),11,23
+ising,7,3,isometry,120,240
+ising,7,3,multiplexed,126,190
+ising,7,3,schmidt,99,164
+ising,7,3,mps (bond 2),11,23
+ising,7,4,isometry,120,241
+ising,7,4,multiplexed,126,190
+ising,7,4,schmidt,108,176
+ising,7,4,mps (bond 2),11,23
+ising,8,0,isometry,247,490
+ising,8,0,multiplexed,252,378
+ising,8,0,schmidt,197,198
+ising,8,0,mps (bond 2),13,27
+ising,8,1,isometry,247,493
+ising,8,1,multiplexed,254,382
+ising,8,1,schmidt,166,164
+ising,8,1,mps (bond 2),13,27
+ising,8,2,isometry,247,488
+ising,8,2,multiplexed,254,382
+ising,8,2,schmidt,205,213
+ising,8,2,mps (bond 2),13,27
+ising,8,3,isometry,247,491
+ising,8,3,multiplexed,250,376
+ising,8,3,schmidt,171,166
+ising,8,3,mps (bond 2),13,27
+ising,8,4,isometry,247,489
+ising,8,4,multiplexed,254,382
+ising,8,4,schmidt,173,168
+ising,8,4,mps (bond 2),13,27
+ising,9,0,isometry,502,995
+ising,9,0,multiplexed,496,743
+ising,9,0,schmidt,360,513
+ising,9,0,mps (bond 2),15,31
+ising,9,1,isometry,502,999
+ising,9,1,multiplexed,506,760
+ising,9,1,schmidt,499,807
+ising,9,1,mps (bond 2),15,31
+ising,9,2,isometry,502,1001
+ising,9,2,multiplexed,500,751
+ising,9,2,schmidt,360,509
+ising,9,2,mps (bond 2),15,31
+ising,9,3,isometry,502,997
+ising,9,3,multiplexed,510,766
+ising,9,3,schmidt,499,818
+ising,9,3,mps (bond 2),15,31
+ising,9,4,isometry,502,992
+ising,9,4,multiplexed,510,766
+ising,9,4,schmidt,350,511
+ising,9,4,mps (bond 2),15,31
+ising,10,0,isometry,1013,2015
+ising,10,0,multiplexed,910,1365
+ising,10,0,schmidt,853,843
+ising,10,0,mps (bond 2),17,35
+ising,10,1,isometry,1013,2003
+ising,10,1,multiplexed,1022,1534
+ising,10,1,schmidt,859,856
+ising,10,1,mps (bond 2),17,35
+ising,10,2,isometry,1013,2016
+ising,10,2,multiplexed,840,1257
+ising,10,2,schmidt,861,861
+ising,10,2,mps (bond 2),17,35
+ising,10,3,isometry,1011,2007
+ising,10,3,multiplexed,960,1438
+ising,10,3,schmidt,861,860
+ising,10,3,mps (bond 2),17,35
+ising,10,4,isometry,1013,2012
+ising,10,4,multiplexed,996,1493
+ising,10,4,schmidt,861,861
+ising,10,4,mps (bond 2),17,35
+smooth,2,0,isometry,1,3
+smooth,2,0,multiplexed,2,4
+smooth,2,0,schmidt,1,3
+smooth,2,0,mps (bond 2),1,3
+smooth,2,0,controlled tree,2,5
+smooth,2,1,isometry,1,3
+smooth,2,1,multiplexed,2,4
+smooth,2,1,schmidt,1,3
+smooth,2,1,mps (bond 2),1,3
+smooth,2,1,controlled tree,2,5
+smooth,2,2,isometry,1,3
+smooth,2,2,multiplexed,2,4
+smooth,2,2,schmidt,1,3
+smooth,2,2,mps (bond 2),1,3
+smooth,2,2,controlled tree,2,5
+smooth,2,3,isometry,1,3
+smooth,2,3,multiplexed,2,4
+smooth,2,3,schmidt,1,3
+smooth,2,3,mps (bond 2),1,3
+smooth,2,3,controlled tree,2,5
+smooth,2,4,isometry,1,3
+smooth,2,4,multiplexed,2,4
+smooth,2,4,schmidt,1,3
+smooth,2,4,mps (bond 2),1,3
+smooth,2,4,controlled tree,2,5
+smooth,3,0,isometry,4,9
+smooth,3,0,multiplexed,6,11
+smooth,3,0,schmidt,3,7
+smooth,3,0,mps (bond 2),3,7
+smooth,3,0,controlled tree,34,52
+smooth,3,1,isometry,4,9
+smooth,3,1,multiplexed,6,11
+smooth,3,1,schmidt,3,7
+smooth,3,1,mps (bond 2),3,7
+smooth,3,1,controlled tree,34,53
+smooth,3,2,isometry,4,9
+smooth,3,2,multiplexed,6,11
+smooth,3,2,schmidt,3,7
+smooth,3,2,mps (bond 2),3,7
+smooth,3,2,controlled tree,34,53
+smooth,3,3,isometry,4,9
+smooth,3,3,multiplexed,6,11
+smooth,3,3,schmidt,3,7
+smooth,3,3,mps (bond 2),3,7
+smooth,3,3,controlled tree,34,53
+smooth,3,4,isometry,4,9
+smooth,3,4,multiplexed,6,11
+smooth,3,4,schmidt,3,7
+smooth,3,4,mps (bond 2),3,7
+smooth,3,4,controlled tree,34,53
+smooth,4,0,isometry,11,23
+smooth,4,0,multiplexed,14,26
+smooth,4,0,schmidt,7,9
+smooth,4,0,mps (bond 2),5,11
+smooth,4,0,controlled tree,194,274
+smooth,4,1,isometry,11,23
+smooth,4,1,multiplexed,14,26
+smooth,4,1,schmidt,7,9
+smooth,4,1,mps (bond 2),5,11
+smooth,4,1,controlled tree,194,273
+smooth,4,2,isometry,11,23
+smooth,4,2,multiplexed,14,26
+smooth,4,2,schmidt,7,9
+smooth,4,2,mps (bond 2),5,11
+smooth,4,2,controlled tree,194,274
+smooth,4,3,isometry,11,23
+smooth,4,3,multiplexed,14,26
+smooth,4,3,schmidt,7,9
+smooth,4,3,mps (bond 2),5,11
+smooth,4,3,controlled tree,194,274
+smooth,4,4,isometry,11,23
+smooth,4,4,multiplexed,14,26
+smooth,4,4,schmidt,7,9
+smooth,4,4,mps (bond 2),5,11
+smooth,4,4,controlled tree,194,273
+smooth,5,0,isometry,26,53
+smooth,5,0,multiplexed,30,57
+smooth,5,0,schmidt,24,43
+smooth,5,0,mps (bond 2),7,15
+smooth,5,0,controlled tree,578,788
+smooth,5,1,isometry,26,53
+smooth,5,1,multiplexed,30,57
+smooth,5,1,schmidt,24,42
+smooth,5,1,mps (bond 2),7,15
+smooth,5,1,controlled tree,578,788
+smooth,5,2,isometry,26,53
+smooth,5,2,multiplexed,30,57
+smooth,5,2,schmidt,24,43
+smooth,5,2,mps (bond 2),7,15
+smooth,5,2,controlled tree,578,788
+smooth,5,3,isometry,26,53
+smooth,5,3,multiplexed,30,57
+smooth,5,3,schmidt,23,40
+smooth,5,3,mps (bond 2),7,15
+smooth,5,3,controlled tree,578,788
+smooth,5,4,isometry,26,53
+smooth,5,4,multiplexed,30,57
+smooth,5,4,schmidt,24,42
+smooth,5,4,mps (bond 2),7,15
+smooth,5,4,controlled tree,578,788
+smooth,6,0,isometry,57,115
+smooth,6,0,multiplexed,62,120
+smooth,6,0,schmidt,44,49
+smooth,6,0,mps (bond 2),9,19
+smooth,6,0,controlled tree,1858,2428
+smooth,6,1,isometry,57,115
+smooth,6,1,multiplexed,62,120
+smooth,6,1,schmidt,42,49
+smooth,6,1,mps (bond 2),9,19
+smooth,6,1,controlled tree,1858,2427
+smooth,6,2,isometry,57,115
+smooth,6,2,multiplexed,62,120
+smooth,6,2,schmidt,44,49
+smooth,6,2,mps (bond 2),9,19
+smooth,6,2,controlled tree,1858,2428
+smooth,6,3,isometry,57,115
+smooth,6,3,multiplexed,62,120
+smooth,6,3,schmidt,43,46
+smooth,6,3,mps (bond 2),9,19
+smooth,6,3,controlled tree,1858,2428
+smooth,6,4,isometry,57,115
+smooth,6,4,multiplexed,62,120
+smooth,6,4,schmidt,44,49
+smooth,6,4,mps (bond 2),9,19
+smooth,6,4,controlled tree,1858,2427
+smooth,7,0,isometry,120,241
+smooth,7,0,multiplexed,126,247
+smooth,7,0,schmidt,117,191
+smooth,7,0,mps (bond 2),11,23
+smooth,7,0,controlled tree,5442,6532
+smooth,7,1,isometry,120,241
+smooth,7,1,multiplexed,126,246
+smooth,7,1,schmidt,120,199
+smooth,7,1,mps (bond 2),11,23
+smooth,7,1,controlled tree,5442,6531
+smooth,7,2,isometry,120,241
+smooth,7,2,multiplexed,126,246
+smooth,7,2,schmidt,120,197
+smooth,7,2,mps (bond 2),11,23
+smooth,7,2,controlled tree,5442,6532
+smooth,7,3,isometry,120,241
+smooth,7,3,multiplexed,124,231
+smooth,7,3,schmidt,76,112
+smooth,7,3,mps (bond 2),11,23
+smooth,7,3,controlled tree,5442,6532
+smooth,7,4,isometry,120,241
+smooth,7,4,multiplexed,126,246
+smooth,7,4,schmidt,120,196
+smooth,7,4,mps (bond 2),11,23
+smooth,7,4,controlled tree,5442,6532
+smooth,8,0,isometry,247,495
+smooth,8,0,multiplexed,254,498
+smooth,8,0,schmidt,193,196
+smooth,8,0,mps (bond 2),13,27
+smooth,8,1,isometry,247,495
+smooth,8,1,multiplexed,250,483
+smooth,8,1,schmidt,196,199
+smooth,8,1,mps (bond 2),13,27
+smooth,8,2,isometry,247,495
+smooth,8,2,multiplexed,248,480
+smooth,8,2,schmidt,196,197
+smooth,8,2,mps (bond 2),13,27
+smooth,8,3,isometry,247,495
+smooth,8,3,multiplexed,196,356
+smooth,8,3,schmidt,196,199
+smooth,8,3,mps (bond 2),13,27
+smooth,8,4,isometry,247,495
+smooth,8,4,multiplexed,252,488
+smooth,8,4,schmidt,194,196
+smooth,8,4,mps (bond 2),13,27
+smooth,9,0,isometry,502,1005
+smooth,9,0,multiplexed,502,968
+smooth,9,0,schmidt,362,520
+smooth,9,0,mps (bond 2),15,31
+smooth,9,1,isometry,502,1005
+smooth,9,1,multiplexed,444,826
+smooth,9,1,schmidt,362,520
+smooth,9,1,mps (bond 2),15,31
+smooth,9,2,isometry,502,1005
+smooth,9,2,multiplexed,432,798
+smooth,9,2,schmidt,362,520
+smooth,9,2,mps (bond 2),15,31
+smooth,9,3,isometry,502,1004
+smooth,9,3,multiplexed,272,481
+smooth,9,3,schmidt,178,240
+smooth,9,3,mps (bond 2),15,31
+smooth,9,4,isometry,502,1005
+smooth,9,4,multiplexed,460,853
+smooth,9,4,schmidt,362,520
+smooth,9,4,mps (bond 2),15,31
+smooth,10,0,isometry,1013,2027
+smooth,10,0,multiplexed,826,1523
+smooth,10,0,schmidt,529,520
+smooth,10,0,mps (bond 2),17,35
+smooth,10,1,isometry,1013,2027
+smooth,10,1,multiplexed,644,1163
+smooth,10,1,schmidt,527,520
+smooth,10,1,mps (bond 2),17,35
+smooth,10,2,isometry,1013,2027
+smooth,10,2,multiplexed,608,1097
+smooth,10,2,schmidt,691,845
+smooth,10,2,mps (bond 2),17,35
+smooth,10,3,isometry,1013,2025
+smooth,10,3,multiplexed,338,589
+smooth,10,3,schmidt,245,242
+smooth,10,3,mps (bond 2),17,35
+smooth,10,4,isometry,1013,2026
+smooth,10,4,multiplexed,672,1215
+smooth,10,4,schmidt,529,520
+smooth,10,4,mps (bond 2),17,35
+sparse,2,0,isometry,1,3
+sparse,2,0,multiplexed,2,5
+sparse,2,0,schmidt,0,1
+sparse,2,0,mps (bond 2),1,3
+sparse,2,0,sparse (exact),0,1
+sparse,2,1,isometry,1,3
+sparse,2,1,multiplexed,1,3
+sparse,2,1,schmidt,1,3
+sparse,2,1,mps (bond 2),1,3
+sparse,2,1,sparse (exact),1,2
+sparse,2,2,isometry,1,3
+sparse,2,2,multiplexed,1,3
+sparse,2,2,schmidt,1,3
+sparse,2,2,mps (bond 2),1,3
+sparse,2,2,sparse (exact),1,2
+sparse,2,3,isometry,1,3
+sparse,2,3,multiplexed,2,5
+sparse,2,3,schmidt,0,1
+sparse,2,3,mps (bond 2),1,3
+sparse,2,3,sparse (exact),0,1
+sparse,2,4,isometry,1,3
+sparse,2,4,multiplexed,2,5
+sparse,2,4,schmidt,0,1
+sparse,2,4,mps (bond 2),1,3
+sparse,2,4,sparse (exact),0,1
+sparse,3,0,isometry,4,9
+sparse,3,0,multiplexed,8,17
+sparse,3,0,schmidt,3,7
+sparse,3,0,mps (bond 2),3,7
+sparse,3,0,sparse (exact),2,5
+sparse,3,1,isometry,4,9
+sparse,3,1,multiplexed,8,17
+sparse,3,1,schmidt,3,7
+sparse,3,1,mps (bond 2),3,7
+sparse,3,1,sparse (exact),2,5
+sparse,3,2,isometry,4,9
+sparse,3,2,multiplexed,8,17
+sparse,3,2,schmidt,3,7
+sparse,3,2,mps (bond 2),3,7
+sparse,3,2,sparse (exact),2,5
+sparse,3,3,isometry,4,9
+sparse,3,3,multiplexed,8,17
+sparse,3,3,schmidt,3,7
+sparse,3,3,mps (bond 2),3,7
+sparse,3,3,sparse (exact),2,5
+sparse,3,4,isometry,4,9
+sparse,3,4,multiplexed,8,17
+sparse,3,4,schmidt,3,7
+sparse,3,4,mps (bond 2),3,7
+sparse,3,4,sparse (exact),2,5
+sparse,4,0,isometry,11,23
+sparse,4,0,multiplexed,21,40
+sparse,4,0,schmidt,5,7
+sparse,4,0,mps (bond 2),5,11
+sparse,4,0,sparse (exact),6,11
+sparse,4,1,isometry,11,23
+sparse,4,1,multiplexed,22,45
+sparse,4,1,schmidt,5,7
+sparse,4,1,mps (bond 2),5,11
+sparse,4,1,sparse (exact),6,11
+sparse,4,2,isometry,11,23
+sparse,4,2,multiplexed,18,36
+sparse,4,2,schmidt,6,9
+sparse,4,2,mps (bond 2),4,9
+sparse,4,2,sparse (exact),8,13
+sparse,4,3,isometry,11,23
+sparse,4,3,multiplexed,22,45
+sparse,4,3,schmidt,5,7
+sparse,4,3,mps (bond 2),5,11
+sparse,4,3,sparse (exact),4,9
+sparse,4,4,isometry,11,23
+sparse,4,4,multiplexed,22,45
+sparse,4,4,schmidt,5,7
+sparse,4,4,mps (bond 2),5,11
+sparse,4,4,sparse (exact),5,10
+sparse,5,0,isometry,26,53
+sparse,5,0,multiplexed,51,103
+sparse,5,0,schmidt,24,43
+sparse,5,0,mps (bond 2),7,15
+sparse,5,0,sparse (exact),11,19
+sparse,5,1,isometry,26,53
+sparse,5,1,multiplexed,52,105
+sparse,5,1,schmidt,13,23
+sparse,5,1,mps (bond 2),7,15
+sparse,5,1,sparse (exact),12,20
+sparse,5,2,isometry,26,53
+sparse,5,2,multiplexed,52,105
+sparse,5,2,schmidt,13,22
+sparse,5,2,mps (bond 2),7,15
+sparse,5,2,sparse (exact),12,21
+sparse,5,3,isometry,26,53
+sparse,5,3,multiplexed,52,105
+sparse,5,3,schmidt,24,43
+sparse,5,3,mps (bond 2),7,15
+sparse,5,3,sparse (exact),10,19
+sparse,5,4,isometry,26,53
+sparse,5,4,multiplexed,52,105
+sparse,5,4,schmidt,23,41
+sparse,5,4,mps (bond 2),7,15
+sparse,5,4,sparse (exact),10,18
+sparse,6,0,isometry,57,115
+sparse,6,0,multiplexed,106,202
+sparse,6,0,schmidt,39,40
+sparse,6,0,mps (bond 2),8,17
+sparse,6,0,sparse (exact),16,28
+sparse,6,1,isometry,57,115
+sparse,6,1,multiplexed,100,198
+sparse,6,1,schmidt,41,43
+sparse,6,1,mps (bond 2),9,19
+sparse,6,1,sparse (exact),14,25
+sparse,6,2,isometry,57,115
+sparse,6,2,multiplexed,104,191
+sparse,6,2,schmidt,40,43
+sparse,6,2,mps (bond 2),9,19
+sparse,6,2,sparse (exact),16,26
+sparse,6,3,isometry,57,115
+sparse,6,3,multiplexed,114,224
+sparse,6,3,schmidt,40,43
+sparse,6,3,mps (bond 2),9,19
+sparse,6,3,sparse (exact),16,27
+sparse,6,4,isometry,57,115
+sparse,6,4,multiplexed,114,229
+sparse,6,4,schmidt,40,43
+sparse,6,4,mps (bond 2),9,19
+sparse,6,4,sparse (exact),13,23
+sparse,7,0,isometry,120,241
+sparse,7,0,multiplexed,236,466
+sparse,7,0,schmidt,78,113
+sparse,7,0,mps (bond 2),11,23
+sparse,7,0,sparse (exact),21,37
+sparse,7,1,isometry,120,241
+sparse,7,1,multiplexed,240,481
+sparse,7,1,schmidt,121,199
+sparse,7,1,mps (bond 2),10,21
+sparse,7,1,sparse (exact),29,43
+sparse,7,2,isometry,120,241
+sparse,7,2,multiplexed,240,481
+sparse,7,2,schmidt,121,199
+sparse,7,2,mps (bond 2),11,23
+sparse,7,2,sparse (exact),18,31
+sparse,7,3,isometry,120,241
+sparse,7,3,multiplexed,235,463
+sparse,7,3,schmidt,121,199
+sparse,7,3,mps (bond 2),11,23
+sparse,7,3,sparse (exact),18,32
+sparse,7,4,isometry,120,241
+sparse,7,4,multiplexed,218,420
+sparse,7,4,schmidt,120,199
+sparse,7,4,mps (bond 2),11,23
+sparse,7,4,sparse (exact),19,32
+sparse,8,0,isometry,245,491
+sparse,8,0,multiplexed,492,984
+sparse,8,0,schmidt,197,199
+sparse,8,0,mps (bond 2),12,25
+sparse,8,0,sparse (exact),27,47
+sparse,8,1,isometry,247,495
+sparse,8,1,multiplexed,494,989
+sparse,8,1,schmidt,197,199
+sparse,8,1,mps (bond 2),12,25
+sparse,8,1,sparse (exact),33,50
+sparse,8,2,isometry,247,495
+sparse,8,2,multiplexed,490,970
+sparse,8,2,schmidt,197,199
+sparse,8,2,mps (bond 2),10,21
+sparse,8,2,sparse (exact),29,46
+sparse,8,3,isometry,247,495
+sparse,8,3,multiplexed,478,942
+sparse,8,3,schmidt,194,199
+sparse,8,3,mps (bond 2),10,19
+sparse,8,3,sparse (exact),31,51
+sparse,8,4,isometry,247,495
+sparse,8,4,multiplexed,494,941
+sparse,8,4,schmidt,197,199
+sparse,8,4,mps (bond 2),7,15
+sparse,8,4,sparse (exact),28,46
+sparse,9,0,isometry,502,1005
+sparse,9,0,multiplexed,840,1629
+sparse,9,0,schmidt,350,490
+sparse,9,0,mps (bond 2),12,23
+sparse,9,0,sparse (exact),29,48
+sparse,9,1,isometry,502,1005
+sparse,9,1,multiplexed,998,1991
+sparse,9,1,schmidt,326,444
+sparse,9,1,mps (bond 2),13,27
+sparse,9,1,sparse (exact),42,66
+sparse,9,2,isometry,502,1005
+sparse,9,2,multiplexed,1000,1970
+sparse,9,2,schmidt,334,462
+sparse,9,2,mps (bond 2),14,29
+sparse,9,2,sparse (exact),43,69
+sparse,9,3,isometry,502,1005
+sparse,9,3,multiplexed,988,1850
+sparse,9,3,schmidt,342,469
+sparse,9,3,mps (bond 2),14,29
+sparse,9,3,sparse (exact),35,54
+sparse,9,4,isometry,502,1005
+sparse,9,4,multiplexed,992,1963
+sparse,9,4,schmidt,330,448
+sparse,9,4,mps (bond 2),13,27
+sparse,9,4,sparse (exact),40,62
+sparse,10,0,isometry,1013,2026
+sparse,10,0,multiplexed,1978,3773
+sparse,10,0,schmidt,471,456
+sparse,10,0,mps (bond 2),15,31
+sparse,10,0,sparse (exact),48,68
+sparse,10,1,isometry,1013,2027
+sparse,10,1,multiplexed,2016,4031
+sparse,10,1,schmidt,480,488
+sparse,10,1,mps (bond 2),15,31
+sparse,10,1,sparse (exact),52,74
+sparse,10,2,isometry,1013,2027
+sparse,10,2,multiplexed,2006,3888
+sparse,10,2,schmidt,861,861
+sparse,10,2,mps (bond 2),14,29
+sparse,10,2,sparse (exact),48,74
+sparse,10,3,isometry,1013,2027
+sparse,10,3,multiplexed,2018,4034
+sparse,10,3,schmidt,484,479
+sparse,10,3,mps (bond 2),14,29
+sparse,10,3,sparse (exact),40,64
+sparse,10,4,isometry,1013,2027
+sparse,10,4,multiplexed,1820,3502
+sparse,10,4,schmidt,450,478
+sparse,10,4,mps (bond 2),17,35
+sparse,10,4,sparse (exact),51,75
