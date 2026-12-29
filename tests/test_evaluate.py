@@ -105,7 +105,7 @@ def test_compilation_preserves_the_state_even_with_swaps(name):
     expected = Statevector(circuit).data
     for level in (0, 1, 2, 3):
         compiled = compile_circuit(circuit, get_device(name, 4), optimization_level=level)
-        assert state_fidelity(expected, compiled_state(compiled)) == pytest.approx(1, abs=1e-9)
+        assert state_fidelity(expected, compiled_state(compiled)) == pytest.approx(1, abs=1e-8)
 
 
 def test_noise_vanishes_when_scaled_down():

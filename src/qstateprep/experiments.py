@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 import platform
 from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -252,7 +253,9 @@ def run_experiment(name: str, quick: bool = False, workers: int = 1) -> pd.DataF
             results[i] = experiment.run(task)
     else:
         one_thread_per_process()
-        with ProcessPoolExecutor(workers) as pool:
+        # Forking, the default on Linux before Python 3.14, deadlocks once numpy has threads.
+        context = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(workers, mp_context=context) as pool:
             futures = {pool.submit(experiment.run, task): i for i, task in enumerate(tasks)}
             for done, future in enumerate(as_completed(futures), start=1):
                 try:
