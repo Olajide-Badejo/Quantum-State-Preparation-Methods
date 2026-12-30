@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -11,6 +13,20 @@ from .metrics import bootstrap_mean
 EXACT = tuple(m.name for m in METHODS.values() if m.exact)
 APPROXIMATE = tuple(m.name for m in METHODS.values() if not m.exact)
 CASE = ["device", "noise_scale", "family", "n", "seed"]
+
+
+def all_sizes(results: Path) -> pd.DataFrame:
+    """Benchmark rows together with those of the larger targets, all at normal noise."""
+    larger = pd.read_csv(results / "scaling.csv").assign(noise_scale=1.0)
+    frame = pd.read_csv(results / "benchmark.csv")
+    return pd.concat([frame, larger[larger["n"] > frame["n"].max()]], ignore_index=True)
+
+
+def answer_error(frame: pd.DataFrame) -> pd.Series:
+    """Error of the answer: percent of the energy for Ising states, percent of the grid length
+    for the mean of a distribution."""
+    error = 100 * (frame["answer"] - frame["answer_exact"]).abs()
+    return error.where(frame["family"] != "ising", error / frame["answer_exact"].abs())
 
 
 def pick(frame: pd.DataFrame, methods: tuple[str, ...], by: str = "f_estimated") -> pd.DataFrame:

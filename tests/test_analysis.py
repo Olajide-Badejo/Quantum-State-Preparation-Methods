@@ -4,6 +4,8 @@ import pytest
 from qstateprep.analysis import (
     APPROXIMATE,
     EXACT,
+    all_sizes,
+    answer_error,
     paired_gain,
     per_method,
     pick,
@@ -80,3 +82,20 @@ def test_summarize_brackets_the_mean(frame):
     assert stats.loc["isometry", "mean"] == pytest.approx(0.5)
     assert stats.loc["isometry", "count"] == 2
     assert (stats["low"] <= stats["mean"]).all() and (stats["mean"] <= stats["high"]).all()
+
+
+def test_larger_sizes_are_added_once(tmp_path):
+    small, large = row(0, "schmidt", None, 0.5, 0.5), row(0, "schmidt", None, 0.4, 0.4)
+    pd.DataFrame([small]).to_csv(tmp_path / "benchmark.csv", index=False)
+    del large["noise_scale"]
+    pd.DataFrame([large, large | {"n": 9}]).to_csv(tmp_path / "scaling.csv", index=False)
+    frame = all_sizes(tmp_path)
+    assert list(frame["n"]) == [3, 9]
+    assert (frame["noise_scale"] == 1).all()
+
+
+def test_answer_errors_are_percentages():
+    frame = pd.DataFrame(
+        {"family": ["ising", "smooth"], "answer": [-9.0, 0.52], "answer_exact": [-10.0, 0.5]}
+    )
+    assert list(answer_error(frame)) == pytest.approx([10, 2])

@@ -15,8 +15,17 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 from matplotlib.ticker import FixedLocator, NullLocator
 
-from .analysis import APPROXIMATE, EXACT, per_method, pick, summarize
+from .analysis import (
+    APPROXIMATE,
+    EXACT,
+    all_sizes,
+    answer_error,
+    per_method,
+    pick,
+    summarize,
+)
 from .methods import METHODS
+from .methods.blocks import cnot_limit
 
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
 RAMP = ("#84b9f3", "#519ced", "#257de0", "#1b64be", "#0e3d7e")
@@ -30,6 +39,10 @@ FAMILY_LABELS = {
     "smooth": "Smooth distribution",
 }
 DEVICE_LABELS = {"manila": "Manila", "sherbrooke": "Sherbrooke", "marrakesh": "Marrakesh"}
+GROUPS = (
+    (EXACT, BLUE, "Best exact method"),
+    (APPROXIMATE, ORANGE, "Best approximate method"),
+)
 STYLE = {
     "font.family": "sans-serif",
     "font.size": 9,
@@ -149,17 +162,13 @@ def gate_counts(results: Path) -> Figure:
 
 def benchmark(results: Path) -> Figure:
     """Best exact method against best approximate method, for every device and family."""
-    frame = pd.read_csv(results / "benchmark.csv")
-    groups = (
-        (EXACT, BLUE, "Best exact method"),
-        (APPROXIMATE, ORANGE, "Best approximate method"),
-    )
+    frame = all_sizes(results)
     sizes = sorted(frame["n"].unique())
     fig, axes = plt.subplots(3, 4, figsize=(7.2, 5.6), sharex=True, sharey=True)
     for row, device in zip(axes, DEVICE_LABELS):
         for ax, family in zip(row, FAMILY_LABELS):
             part = frame[(frame["device"] == device) & (frame["family"] == family)]
-            for methods, color, label in groups:
+            for methods, color, label in GROUPS:
                 if len(part):
                     stats = summarize(pick(part, methods), ["n"])
                     _line(ax, stats["n"], stats, color, label)
@@ -167,7 +176,7 @@ def benchmark(results: Path) -> Figure:
                 ax.set_title(FAMILY_LABELS[family])
         row[0].set_ylabel(DEVICE_LABELS[device], color=INK, fontweight="bold")
     axes[0, 0].set_ylim(0, 1.02)
-    axes[0, 0].xaxis.set_major_locator(FixedLocator(sizes))
+    axes[0, 0].xaxis.set_major_locator(FixedLocator(sizes[::2] if len(sizes) > 6 else sizes))
     fig.supxlabel("Qubits", fontsize=9, color=MUTED)
     fig.supylabel("Fidelity under noise", fontsize=9, color=MUTED)
     fig.legend(*axes[1, 0].get_legend_handles_labels(), loc="outside upper center", ncols=2)
@@ -212,10 +221,7 @@ def noise_sweep(results: Path) -> Figure:
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 3.0), sharey=True)
     for ax, family in zip(axes, ("haar", "ising")):
         part = frame[frame["family"] == family]
-        for group, color, label in (
-            (EXACT, BLUE, "Best exact method"),
-            (APPROXIMATE, ORANGE, "Best approximate method"),
-        ):
+        for group, color, label in GROUPS:
             stats = summarize(pick(part, group), ["noise_scale"])
             _line(ax, stats["noise_scale"], stats, color, label)
         ax.axvline(1, color=MUTED, linewidth=1.2, linestyle=(0, (5, 3)), zorder=1)
@@ -241,29 +247,90 @@ def noise_sweep(results: Path) -> Figure:
 
 
 def trainability(results: Path) -> Figure:
-    """Error left after training, against the size of the ansatz."""
+    """Error left after training against the number of CNOTs, for both trained circuits."""
     frame = pd.read_csv(results / "trainability.csv")
-    frame["ratio"] = frame["parameters"] / frame["state_parameters"]
     frame["error"] = (1 - frame["f_ideal"]).clip(lower=1e-8)
-    fig, ax = plt.subplots(figsize=(5.4, 3.2))
-    for color, (n, part) in zip(RAMP, frame.groupby("n")):
-        line = part.groupby("ratio")["error"].median()
-        ax.plot(line.index, line, color=color, marker="o", mec="white", mew=0.8, label=f"{n}")
-    ax.axvline(1, color=MUTED, linewidth=1.2, linestyle=(0, (5, 3)), zorder=1)
-    ax.annotate(
-        "as many parameters\nas the state has",
-        (1, 1),
+    sizes = sorted(frame["n"].unique())[-3:]
+    fig, axes = plt.subplots(1, len(sizes), figsize=(7.2, 2.9), sharey=True, squeeze=False)
+    for ax, n in zip(axes[0], sizes):
+        for method, color, label in (
+            ("variational", BLUE, "Variational, layers"),
+            ("blocks", ORANGE, "CNOT blocks"),
+        ):
+            part = frame[(frame["n"] == n) & (frame["method"] == method)]
+            line = part.groupby("cnots")["error"].median()
+            ax.plot(
+                line.index, line, color=color, marker="o", ms=4, mec="white", mew=0.6, label=label
+            )
+        ax.axvline(cnot_limit(n), color=MUTED, linewidth=1.2, linestyle=(0, (5, 3)), zorder=1)
+        ax.set_yscale("log")
+        ax.set_title(f"{n} qubits")
+        ax.set_xlabel("CNOT gates")
+    axes[0, 0].annotate(
+        "lower\nlimit",
+        (cnot_limit(sizes[0]), 0.02),
         xycoords=("data", "axes fraction"),
-        xytext=(6, -4),
+        xytext=(-4, 0),
         textcoords="offset points",
-        ha="left",
-        va="top",
+        ha="right",
+        va="bottom",
         color=MUTED,
     )
-    ax.set_yscale("log")
-    ax.set_xlabel("Circuit parameters divided by state parameters")
-    ax.set_ylabel("Median infidelity, no noise")
-    ax.legend(title="Qubits", loc="lower left")
+    axes[0, 0].set_ylabel("Median infidelity, no noise")
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncols=2)
+    return fig
+
+
+def answers(results: Path, device: str = "sherbrooke") -> Figure:
+    """What the noise does to the quantity the state was prepared for."""
+    frame = all_sizes(results)
+    frame = frame[(frame["device"] == device) & frame["answer"].notna()]
+    frame = frame.assign(error=answer_error(frame))
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 3.0))
+    for ax, family, title, unit in (
+        (axes[0], "ising", "Energy of the Ising chain", "Error in % of the energy"),
+        (axes[1], "smooth", "Mean of the distribution", "Error in % of the range"),
+    ):
+        part = frame[frame["family"] == family]
+        for group, color, label in GROUPS:
+            stats = summarize(pick(part, group), ["n"], "error")
+            _line(ax, stats["n"], stats, color, label)
+        ax.set_ylim(bottom=0)
+        ax.set_title(title)
+        ax.set_xlabel("Qubits")
+        ax.set_ylabel(unit)
+        ax.xaxis.set_major_locator(FixedLocator(sorted(part["n"].unique())))
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=2)
+    return fig
+
+
+def measurement(results: Path) -> Figure:
+    """Fidelity estimated from measurements against the exact value."""
+    frame = pd.read_csv(results / "measurement.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.1), sharex=True, sharey=True)
+    for ax, (readout, title) in zip(
+        axes, (("raw", "As measured"), ("corrected", "Readout errors corrected"))
+    ):
+        part = frame[frame["readout"] == readout]
+        ax.plot([0, 1.1], [0, 1.1], color=MUTED, linewidth=1.2, linestyle=(0, (5, 3)), zorder=1)
+        ax.errorbar(
+            part["f_noisy"],
+            part["f_measured"],
+            yerr=part["standard_error"],
+            fmt="o",
+            ms=3,
+            color=BLUE,
+            alpha=0.45,
+            mec="none",
+            elinewidth=0.7,
+            rasterized=True,
+        )
+        ax.set_title(title)
+        ax.set_aspect("equal")
+        ax.set_xlabel("Exact fidelity")
+        ax.xaxis.set_major_locator(FixedLocator([0, 0.5, 1]))
+        ax.yaxis.set_major_locator(FixedLocator([0, 0.5, 1]))
+    axes[0].set_ylabel("Estimated from measurements")
     return fig
 
 
@@ -300,6 +367,8 @@ FIGURES: dict[str, Callable[[Path], Figure]] = {
     "noise_sweep": noise_sweep,
     "trainability": trainability,
     "estimate": estimate,
+    "answers": answers,
+    "measurement": measurement,
 }
 
 

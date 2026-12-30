@@ -1,7 +1,18 @@
 import numpy as np
 import pytest
 
-from qstateprep.states import FAMILIES, ghz, ising, make_target, normalize, num_qubits, w_state
+from qstateprep.metrics import expectation
+from qstateprep.states import (
+    FAMILIES,
+    ghz,
+    grid,
+    ising,
+    make_target,
+    normalize,
+    num_qubits,
+    question,
+    w_state,
+)
 
 
 @pytest.mark.parametrize("family", FAMILIES)
@@ -53,3 +64,23 @@ def test_normalize_rejects_invalid_input(bad):
 def test_num_qubits_rejects_other_lengths(size):
     with pytest.raises(ValueError):
         num_qubits(np.ones(size))
+
+
+def test_questions_have_the_right_answers():
+    energy = question("ising", 5, 2)
+    lowest = np.linalg.eigvalsh(energy)[0]
+    assert expectation(energy, make_target("ising", 5, 2)) == pytest.approx(lowest)
+    weights = np.abs(make_target("smooth", 5, 2)) ** 2
+    mean = expectation(question("smooth", 5, 2), make_target("smooth", 5, 2))
+    assert mean == pytest.approx(np.sum(weights * grid(5)))
+    assert question("haar", 5, 2) is None
+
+
+def test_expectation_is_the_same_for_vector_and_matrix():
+    state, operator = make_target("haar", 3, 0), question("ising", 3, 1).astype(complex)
+    operator[0, 1] += 0.3j
+    operator[1, 0] -= 0.3j
+    pure = expectation(operator, state)
+    assert expectation(operator, np.outer(state, state.conj())) == pytest.approx(pure)
+    mixed = expectation(operator, np.eye(8) / 8)
+    assert mixed == pytest.approx(np.trace(operator).real / 8)
