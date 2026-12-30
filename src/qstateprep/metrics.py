@@ -15,6 +15,14 @@ def state_fidelity(target: Array, prepared: Array) -> float:
     return float(np.real(np.vdot(target, prepared @ target)))
 
 
+def expectation(observable: Array, prepared: Array) -> float:
+    """Expectation value of a Hermitian matrix in a state vector or density matrix."""
+    observable, prepared = np.asarray(observable), np.asarray(prepared)
+    if prepared.ndim == 1:
+        return float(np.real(np.vdot(prepared, observable @ prepared)))
+    return float(np.real(np.sum(observable * prepared.T)))
+
+
 def classical_fidelity(p: Array, q: Array) -> float:
     """Squared Bhattacharyya coefficient ``(sum sqrt(p q))^2`` of two distributions."""
     p, q = np.clip(np.asarray(p, float), 0, None), np.clip(np.asarray(q, float), 0, None)

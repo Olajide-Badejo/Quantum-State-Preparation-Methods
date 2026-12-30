@@ -15,12 +15,25 @@ import numpy as np
 import pandas as pd
 from qiskit import transpile
 from qiskit.quantum_info import Statevector
+from qiskit_aer import AerSimulator
 
 from . import __version__, encodings, one_thread_per_process
 from .devices import MAX_QUBITS, get_device
-from .evaluate import evaluate
-from .methods import METHODS, Ansatz, controlled_tree, sparse, train, train_derivative_free
-from .states import FAMILIES, make_target
+from .evaluate import compile_circuit, evaluate, noisy_state, simulate
+from .hardware import calibrated_readout_error, estimate_fidelity
+from .methods import (
+    METHODS,
+    Ansatz,
+    controlled_tree,
+    sparse,
+    train,
+    train_blocks,
+    train_derivative_free,
+)
+from .methods.blocks import cnot_limit
+from .metrics import expectation, state_fidelity
+from .prepare import search
+from .states import FAMILIES, make_target, question
 
 Row = dict
 Task = tuple
@@ -41,10 +54,15 @@ def candidates(target, n: int, seed: int) -> Iterable[tuple[str, int | None, obj
             yield method.name, level, method.build(target, level, **options)
 
 
+def _exact_answer(target, observable) -> Row:
+    return {} if observable is None else {"answer_exact": expectation(observable, target)}
+
+
 def _benchmark(task: Task) -> list[Row]:
     """Main comparison: all methods and levels on all devices for one target."""
     family, n, seed, devices, scales = task
-    target = make_target(family, n, seed)
+    target, observable = make_target(family, n, seed), question(family, n, seed)
+    exact = _exact_answer(target, observable)
     rows = []
     for method, level, circuit in candidates(target, n, seed):
         for name in devices:
@@ -59,7 +77,72 @@ def _benchmark(task: Task) -> list[Row]:
                     method=method,
                     level=level,
                 )
-                rows.append(head | evaluate(circuit, target, device))
+                rows.append(head | evaluate(circuit, target, device, observable) | exact)
+    return rows
+
+
+def _scaling(task: Task) -> list[Row]:
+    """Larger targets: only the circuit each method would pick is simulated."""
+    family, n, seed, name = task
+    target, observable = make_target(family, n, seed), question(family, n, seed)
+    exact = _exact_answer(target, observable)
+    device = get_device(name, n)
+    picks = {}
+    for found in search(target, device, seed=seed):
+        best = picks.get(found.method)
+        if best is None or found.plan.f_estimated > best.plan.f_estimated:
+            picks[found.method] = found
+    head = dict(device=name, family=family, n=n, seed=seed)
+    return [
+        head
+        | dict(method=method, level=found.level)
+        | simulate(found.plan, target, device, observable)
+        | exact
+        for method, found in picks.items()
+    ]
+
+
+def _measurement(task: Task) -> list[Row]:
+    """Fidelity estimated from simulated measurements against the exact value."""
+    family, n, seed, name = task
+    target, device = make_target(family, n, seed), get_device(name, n)
+    # Quick to build and wrong in different ways: exact but noisy, and short but approximate.
+    circuits = {"schmidt": (None,), "blocks": (n - 1, 2 * n)}
+    backend = AerSimulator.from_backend(device.backend)
+    rates = calibrated_readout_error(device.backend)
+    rows = []
+    for method, levels in circuits.items():
+        for level in levels:
+            options = {"seed": seed} if METHODS[method].trained else {}
+            circuit = METHODS[method].build(target, level, **options)
+            compiled = compile_circuit(circuit, device)
+            true = state_fidelity(target, noisy_state(compiled, device))
+            for readout, correction in (("raw", None), ("corrected", rates)):
+                found = estimate_fidelity(
+                    compiled,
+                    target,
+                    backend,
+                    seed=seed,
+                    simulator_seed=seed,
+                    readout_error=correction,
+                )
+                rows.append(
+                    dict(
+                        device=name,
+                        family=family,
+                        n=n,
+                        seed=seed,
+                        method=method,
+                        level=level,
+                        readout=readout,
+                        f_noisy=true,
+                        f_measured=found.fidelity,
+                        standard_error=found.standard_error,
+                        paulis=found.paulis,
+                        circuits=found.circuits,
+                        shots=found.shots,
+                    )
+                )
     return rows
 
 
@@ -122,17 +205,20 @@ def _gate_counts(task: Task) -> list[Row]:
 
 
 def _trainability(task: Task) -> list[Row]:
-    """How deep the ansatz must be before a random state can be reached."""
-    family, n, seed, depth = task
-    result = train(make_target(family, n, seed), depth, restarts=6, seed=seed)
+    """How large the trained circuits must be before a random state can be reached."""
+    family, n, seed, method, level = task
+    target = make_target(family, n, seed)
+    row = dict(family=family, n=n, seed=seed, method=method, level=level)
+    if method == "blocks":
+        ansatz, _, fidelity = train_blocks(target, level, seed=seed)
+        size = dict(cnots=level, parameters=ansatz.size, f_ideal=fidelity)
+        return [row | size]
+    result = train(target, level, restarts=6, seed=seed)
     return [
-        dict(
-            family=family,
-            n=n,
-            seed=seed,
-            depth=depth,
-            parameters=2 * n * depth,
-            state_parameters=2 ** (n + 1) - 2,
+        row
+        | dict(
+            cnots=(n - 1) * (level - 1),
+            parameters=2 * n * level,
             f_ideal=result.fidelity,
             worst_restart=min(result.restart_fidelities),
             restarts=len(result.restart_fidelities),
@@ -191,6 +277,26 @@ EXPERIMENTS: dict[str, Experiment] = {
             for seed in range(1 if quick else 20)
         ],
     ),
+    "scaling": Experiment(
+        _scaling,
+        lambda quick: [
+            (family, n, seed, device)
+            for n in ((5,) if quick else (10, 9))
+            for family in FAMILIES
+            for seed in range(1 if quick else 10)
+            for device in ("sherbrooke", "marrakesh")
+        ],
+    ),
+    "measurement": Experiment(
+        _measurement,
+        lambda quick: [
+            (family, n, seed, device)
+            for n in ((3,) if quick else (6, 5, 4, 3))
+            for family in FAMILIES
+            for seed in range(1 if quick else 5)
+            for device in ("sherbrooke", "marrakesh")
+        ],
+    ),
     "noise_sweep": Experiment(
         _benchmark,
         lambda quick: [
@@ -223,9 +329,13 @@ EXPERIMENTS: dict[str, Experiment] = {
     "trainability": Experiment(
         _trainability,
         lambda quick: [
-            ("haar", n, seed, depth)
+            ("haar", n, seed, method, level)
             for n in (range(2, 4) if quick else range(6, 1, -1))
-            for depth in range(int(1.6 * (2 ** (n + 1) - 2) / (2 * n)) + 1, 0, -1)
+            for method, largest in (
+                ("variational", int(1.6 * (2 ** (n + 1) - 2) / (2 * n)) + 1),
+                ("blocks", cnot_limit(n) + 4),
+            )
+            for level in range(largest, 0, -1)
             for seed in range(2 if quick else 10)
         ],
     ),

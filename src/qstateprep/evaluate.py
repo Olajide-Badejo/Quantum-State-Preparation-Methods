@@ -12,7 +12,7 @@ from qiskit.transpiler import PassManager, generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 
 from .devices import Device
-from .metrics import normalized_classical_fidelity, state_fidelity
+from .metrics import expectation, normalized_classical_fidelity, state_fidelity
 
 Array = np.ndarray
 NOT_GATES = ("delay", "barrier")
@@ -156,27 +156,65 @@ def estimated_success(compiled: Compiled, device: Device) -> float:
     return float(np.exp(total))
 
 
-def evaluate(circuit: QuantumCircuit, target: Array, device: Device, **compile_options) -> dict:
-    """Compile, simulate and score one circuit. Returns a flat dictionary of results."""
+@dataclass(frozen=True)
+class Estimate:
+    """What calibration data alone say about a circuit."""
+
+    compiled: Compiled
+    f_ideal: float  # fidelity without noise
+    success: float  # probability that nothing goes wrong
+
+    @property
+    def f_estimated(self) -> float:
+        return self.f_ideal * self.success
+
+
+def estimate(circuit: QuantumCircuit, target: Array, device: Device, **compile_options) -> Estimate:
+    """Compile a circuit and predict its fidelity without simulating any noise."""
     compiled = compile_circuit(circuit, device, **compile_options)
     ideal = Statevector(circuit).data
     overlap = state_fidelity(ideal, compiled_state(compiled))
     if overlap < 1 - 1e-6:  # Qiskit itself rounds each two-qubit block to about 1e-9
         raise RuntimeError(f"compilation changed the state, overlap {overlap:.8f}")
-    logical = state_fidelity(target, ideal)
+    return Estimate(compiled, state_fidelity(target, ideal), estimated_success(compiled, device))
+
+
+def simulate(
+    plan: Estimate, target: Array, device: Device, observable: Array | None = None
+) -> dict:
+    """Simulate a compiled circuit with noise and return a flat dictionary of results.
+
+    With an ``observable`` (a Hermitian matrix) its expectation value in the noisy state is
+    added as ``answer``.
+    """
+    compiled = plan.compiled
     rho = noisy_state(compiled, device)
-    success = estimated_success(compiled, device)
     p_ideal = np.abs(target) ** 2
-    return {
+    result = {
         "two_qubit_gates": compiled.two_qubit_gates,
         "gates": compiled.gates,
         "depth": compiled.depth,
         "duration_us": compiled.duration * 1e6,
-        "f_ideal": logical,
+        "f_ideal": plan.f_ideal,
         "f_noisy": state_fidelity(target, rho),
         "f_measured": normalized_classical_fidelity(
             p_ideal, measured_distribution(rho, compiled, device)
         ),
-        "success": success,
-        "f_estimated": logical * success,
+        "success": plan.success,
+        "f_estimated": plan.f_estimated,
     }
+    if observable is not None:
+        result["answer"] = expectation(observable, rho)
+    return result
+
+
+def evaluate(
+    circuit: QuantumCircuit,
+    target: Array,
+    device: Device,
+    observable: Array | None = None,
+    **compile_options,
+) -> dict:
+    """Compile, simulate and score one circuit."""
+    plan = estimate(circuit, target, device, **compile_options)
+    return simulate(plan, target, device, observable)

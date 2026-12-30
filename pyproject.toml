@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "qstateprep"
-version = "2.0.1"
+version = "2.1.0"
 description = "Quantum state preparation methods, compared under realistic device noise"
 readme = "README.md"
 license = "MIT"

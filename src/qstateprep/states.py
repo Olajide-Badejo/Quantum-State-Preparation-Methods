@@ -52,12 +52,8 @@ def sparse(n: int, seed: int, k: int | None = None) -> Array:
     return normalize(vector)
 
 
-def ising(n: int, seed: int) -> Array:
-    """Ground state of an open transverse-field Ising chain with random couplings.
-
-    ``H = -sum J_i Z_i Z_{i+1} - sum h_i X_i`` with ``J_i, h_i`` uniform in [0.5, 1.5].
-    A physically motivated state with limited entanglement.
-    """
+def ising_hamiltonian(n: int, seed: int) -> Array:
+    """``H = -sum J_i Z_i Z_{i+1} - sum h_i X_i`` with ``J_i, h_i`` uniform in [0.5, 1.5]."""
     rng = np.random.default_rng(seed)
     coupling, field = rng.uniform(0.5, 1.5, n - 1), rng.uniform(0.5, 1.5, n)
     index = np.arange(2**n)
@@ -65,8 +61,21 @@ def ising(n: int, seed: int) -> Array:
     h = np.diag(-(spins[:, :-1] * spins[:, 1:]) @ coupling).astype(float)
     for q in range(n):
         h[index, index ^ (1 << q)] -= field[q]
-    ground = np.linalg.eigh(h)[1][:, 0]
+    return h
+
+
+def ising(n: int, seed: int) -> Array:
+    """Ground state of an open transverse-field Ising chain with random couplings.
+
+    A physically motivated state with limited entanglement.
+    """
+    ground = np.linalg.eigh(ising_hamiltonian(n, seed))[1][:, 0]
     return normalize(ground * np.sign(ground[np.argmax(np.abs(ground))]))
+
+
+def grid(n: int) -> Array:
+    """Midpoints of ``2**n`` equal cells on the interval from 0 to 1."""
+    return (np.arange(2**n) + 0.5) / 2**n
 
 
 def smooth(n: int, seed: int) -> Array:
@@ -75,11 +84,23 @@ def smooth(n: int, seed: int) -> Array:
     Represents loading a classical probability distribution into amplitudes.
     """
     rng = np.random.default_rng(seed)
-    x = (np.arange(2**n) + 0.5) / 2**n
+    x = grid(n)
     centre, width = rng.uniform(0.15, 0.85, 2), rng.uniform(0.06, 0.2, 2)
     weight = rng.uniform(0.3, 0.7)
     peaks = np.exp(-((x[:, None] - centre) ** 2) / (2 * width**2)) / width
     return normalize(np.sqrt(peaks @ np.array([weight, 1 - weight])))
+
+
+def question(family: str, n: int, seed: int) -> Array | None:
+    """What someone would prepare the state for, as an observable; ``None`` if nothing.
+
+    For an Ising state that is the energy, for a loaded distribution its mean on the grid.
+    """
+    if family == "ising":
+        return ising_hamiltonian(n, seed)
+    if family == "smooth":
+        return np.diag(grid(n))
+    return None
 
 
 def ghz(n: int) -> Array:

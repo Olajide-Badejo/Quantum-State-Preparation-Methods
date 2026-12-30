@@ -23,6 +23,7 @@ DEVICES = {
     "marrakesh": ("FakeMarrakesh", "cz"),
 }
 MAX_QUBITS = {"manila": 5, "sherbrooke": 127, "marrakesh": 156}
+_live: dict[str, BackendV2] = {}
 _ONE_QUBIT_GATES = ("rz", "sx", "x", "id")
 
 
@@ -66,8 +67,28 @@ class Device:
         return self.backend.target
 
 
+def use_backend(backend: BackendV2) -> str:
+    """Register a backend, such as a real device, so that its current calibration is used.
+
+    Returns the name to pass to ``get_device`` and ``best_chain``.
+    """
+    gates = [g for g in ("cz", "ecr", "cx") if g in backend.target.operation_names]
+    if not gates:
+        raise ValueError(f"{backend.name} has none of the two-qubit gates cz, ecr and cx")
+    if backend.name in DEVICES and backend.name not in _live:
+        raise ValueError(f"{backend.name!r} is already the name of a built-in device")
+    _live[backend.name] = backend
+    DEVICES[backend.name] = ("", gates[0])
+    MAX_QUBITS[backend.name] = backend.target.num_qubits
+    for cached in (_snapshot, best_chain, get_device):
+        cached.cache_clear()  # the calibration may have changed since the last call
+    return backend.name
+
+
 @cache
 def _snapshot(name: str) -> BackendV2:
+    if name in _live:
+        return _live[name]
     if name not in DEVICES:
         raise ValueError(f"unknown device {name!r}; choose from {sorted(DEVICES)}")
     return getattr(fake_provider, DEVICES[name][0])()
@@ -86,7 +107,10 @@ def best_chain(name: str, n: int) -> tuple[int, ...]:
 
     def reported(name: str, qubits: tuple[int, ...]) -> float:
         props = target[name][qubits]
-        return 1.0 if props is None or props.error is None else float(props.error)
+        times = [target.qubit_properties[q] for q in qubits]
+        if props is None or props.error is None or any(None in (t.t1, t.t2) for t in times):
+            return 1.0  # no calibration, so stay away from it
+        return float(props.error)
 
     error: dict[tuple[int, int], float] = {}
     for a, b in target[gate]:
