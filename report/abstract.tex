@@ -1,10 +1,13 @@
 An exact circuit for an $n$-qubit state needs on the order of $2^n$ CNOT gates, and on a noisy device each of
-them costs fidelity. This report compares three exact and four approximate preparation methods on simulated IBM
-devices, for random, sparse, Ising and smooth states of three to eight qubits. Up to four qubits the two groups
-are nearly equal. From five qubits on, the best approximate circuit wins on all \largeCases{} comparisons; at
-eight qubits on the Sherbrooke model it reaches a mean fidelity of \sherbrookeIsingEightTailored{} for Ising
-ground states, against \sherbrookeIsingEightExact{} for the best exact circuit. Much of the advantage comes from
-using only gates between neighbouring qubits. For six-qubit random states a variational circuit can be made deep
-enough to be exact, and it still needs fewer gates than the exact constructions after routing. For that reason no
-crossover appears even if the noise is reduced a thousandfold. The best circuit can be picked from calibration data alone at an average cost of
-\selectionLoss{} in fidelity. The report also shows which settings distorted the first version of this study.
+them costs fidelity. This report compares three exact and five approximate preparation methods on simulated IBM
+devices, for random, sparse, Ising and smooth states of three to ten qubits. Up to four qubits the two groups
+are nearly equal. From five qubits on, the best approximate circuit wins every comparison. At eight qubits on the
+Sherbrooke model it reaches a mean fidelity of \sherbrookeIsingEightTailored{} for Ising ground states, against
+\sherbrookeIsingEightExact{} for the best exact circuit, and the error of the energy drops from
+\sherbrookeIsingEightErrorExact{}\% to \sherbrookeIsingEightErrorTailored{}\%. The best results come from trained
+circuits that use only gates between neighbours and give every CNOT four free angles. For random states of up
+to six qubits these come within a few CNOTs of the lower limit, and they become exact while still being much
+shorter than the exact constructions. For that reason no crossover appears at six qubits even if the noise is
+reduced a thousandfold. The best circuit can be picked from calibration data alone at an average cost of
+\selectionLoss{} in fidelity. The report also describes how to estimate the fidelity on a real device, and which
+settings distorted the first version of this study.

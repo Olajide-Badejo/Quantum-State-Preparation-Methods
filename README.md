@@ -6,39 +6,45 @@ You have a quantum state written down as a list of amplitudes and a noisy quantu
 circuit gets you closest to that state?
 
 An exact circuit is long, and every gate adds an error. A short circuit only aims for something close
-to the target but suffers less on the way. This project compares seven methods on simulated IBM devices
-for states of 3 to 8 qubits, and shows how to pick a good one from calibration data alone.
+to the target but suffers less on the way. This project compares eight methods on simulated IBM devices
+for states of 3 to 10 qubits, picks a good one from calibration data alone, and gives you the circuit for
+your own state as a file.
 
-The full write-up is in [report/report.pdf](report/report.pdf).
+- **Report:** [report/report.pdf](report/report.pdf)
+- **Interactive results:** `docs/index.html`, one file that works offline. Download it and open it in a browser.
 
 ## Results
 
-Fidelity after noise, best exact method / **best approximate method**, averaged over 20 states each. In both
-cases the method is picked from calibration data, before any simulation.
+Fidelity after noise, best exact method / **best approximate method**, averaged over 20 states each (10 for
+ten qubits). In both cases the method is picked from calibration data, before any simulation.
 
-| Device | State | 4 qubits | 6 qubits | 8 qubits |
-|---|---|---|---|---|
-| Sherbrooke | Random | 0.92 / **0.93** | 0.40 / **0.77** | 0.02 / **0.42** |
-| Sherbrooke | Sparse | 0.96 / **0.97** | 0.57 / **0.85** | 0.03 / **0.68** |
-| Sherbrooke | Ising | 0.92 / **0.97** | 0.53 / **0.94** | 0.05 / **0.88** |
-| Sherbrooke | Smooth | 0.92 / **0.97** | 0.49 / **0.93** | 0.05 / **0.90** |
-| Marrakesh | Random | 0.98 / **0.98** | 0.65 / **0.88** | 0.21 / **0.66** |
-| Marrakesh | Sparse | 0.99 / **0.99** | 0.80 / **0.93** | 0.25 / **0.85** |
-| Marrakesh | Ising | 0.98 / **0.99** | 0.74 / **0.97** | 0.30 / **0.95** |
-| Marrakesh | Smooth | 0.98 / **0.99** | 0.70 / **0.97** | 0.29 / **0.95** |
+| Device | State | 4 qubits | 6 qubits | 8 qubits | 10 qubits |
+|---|---|---|---|---|---|
+| Sherbrooke | Random | 0.92 / **0.95** | 0.40 / **0.82** | 0.02 / **0.53** | 0.00 / **0.23** |
+| Sherbrooke | Sparse | 0.96 / **0.97** | 0.57 / **0.89** | 0.03 / **0.72** | 0.00 / **0.53** |
+| Sherbrooke | Ising | 0.92 / **0.97** | 0.53 / **0.95** | 0.05 / **0.89** | 0.00 / **0.82** |
+| Sherbrooke | Smooth | 0.92 / **0.97** | 0.49 / **0.95** | 0.05 / **0.95** | 0.01 / **0.95** |
+| Marrakesh | Random | 0.98 / **0.98** | 0.65 / **0.91** | 0.21 / **0.74** | 0.00 / **0.43** |
+| Marrakesh | Sparse | 0.99 / **0.99** | 0.80 / **0.95** | 0.25 / **0.87** | 0.04 / **0.76** |
+| Marrakesh | Ising | 0.98 / **0.99** | 0.74 / **0.97** | 0.30 / **0.95** | 0.01 / **0.92** |
+| Marrakesh | Smooth | 0.98 / **0.99** | 0.70 / **0.97** | 0.29 / **0.97** | 0.18 / **0.96** |
 
 ![Fidelity against number of qubits](figures/benchmark.png)
 
 - **Up to 4 qubits it hardly matters.** The two groups are nearly equal.
-- **From 5 qubits on the approximate method won on every target**, 720 out of 720.
-- **Much of the advantage is about wiring.** The variational circuit only uses gates between neighbouring
-  qubits. Made deep enough it is exact, and it still needs fewer gates than the exact constructions do
-  after routing. For random 6-qubit states on Sherbrooke that alone lifts the fidelity from 0.40 to 0.67.
-  It is also why exact synthesis did not catch up at 6 qubits even with 1000 times less noise.
-- **For Ising and smooth states a matrix product circuit comes close to the best result** and needs no
-  training.
+- **From 5 qubits on the approximate method won on every target**, 720 out of 720 up to 8 qubits and 160 out
+  of 160 for 9 and 10.
+- **The best circuits are short and fit the chip.** They are trained, use only gates between neighbouring
+  qubits, and get four free angles out of every CNOT. For random 6-qubit states 32 CNOTs are enough to be exact,
+  where theory says at least 29 are needed. The best standard construction ends up with 77
+  once it is fitted to the chip.
+- **That is also why exact synthesis never caught up** at 6 qubits, even with 1000 times less noise.
+- **The answers get better too.** For 8-qubit Ising chains on Sherbrooke the energy is wrong by 78% with the best exact
+  circuit and by 3.6% with the best approximate one.
 - **Calibration data are enough to choose.** Picking the circuit with the highest estimated fidelity lost
   0.001 on average compared with the best choice in hindsight.
+
+![Error of the energy and of the mean](figures/answers.png)
 
 ## Install
 
@@ -109,12 +115,13 @@ save_circuit(best.circuit, "packet.qasm")
 
 ```bash
 qstateprep run                # all experiments, writes results/*.csv
-qstateprep figures            # figures and the tables used in the report
+qstateprep figures            # figures, report tables and docs/index.html
 cd report && latexmk -pdf report.tex
 ```
 
-The full run took 11 minutes with 20 worker processes on a desktop with 28 threads. Each worker uses one thread, and `--workers` sets how many run at once. Add `--quick` for a small
-version that finishes in about a minute and goes to `results-quick/`, away from the published data.
+The full run took about 45 minutes with 20 worker processes on a desktop with 28 threads. Each worker uses one
+thread, and `--workers` sets how many run at once. Add `--quick` for a small version that finishes in about a
+minute and goes to `results-quick/`, away from the published data.
 
 ## Methods
 
@@ -158,8 +165,9 @@ docs/               interactive results page, one HTML file
 - All results are simulations with calibration snapshots. Crosstalk, drift and leakage are missing.
 - Every method reads the full list of amplitudes, so none of this scales past what a classical computer
   can store.
-- The variational method was trained up to depth 2n. For random states of 8 qubits on the best device a
-  deeper circuit might do slightly better.
+- Training has to be repeated for each state. It takes a few seconds per circuit, and up to about a minute
+  for a full search at 10 qubits.
+- Nothing here has been run on a real device yet.
 
 ## The first version
 

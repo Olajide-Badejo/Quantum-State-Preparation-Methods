@@ -1,5 +1,5 @@
 {
-  "qstateprep": "2.0.0",
+  "qstateprep": "2.1.0",
   "python": "3.10.22",
   "qiskit": "2.6.3",
   "qiskit-aer": "0.17.2",

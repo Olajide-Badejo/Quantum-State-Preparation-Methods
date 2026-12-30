@@ -132,9 +132,12 @@ def _benchmark_numbers(results: Path) -> dict[str, str]:
         part = random[random["device"] == device]
         low, high = (pick(part, group)["f_noisy"].mean() for group in (EXACT, APPROXIMATE))
         out[f"{device}FullBlocks"] = f"{full:.2f}"
-        out[f"{device}WiringShare"] = f"{100 * (full - low) / (high - low):.0f}"
+        out[f"{device}ShortShare"] = f"{100 * (full - low) / (high - low):.0f}"
     if len(longest):
         out["fullBlocksError"] = f"{(1 - longest['f_ideal']).max():.0e}"
+    routed = pick(random, EXACT)
+    if len(routed):
+        out["exactHaarSixGates"] = f"{routed['two_qubit_gates'].mean():.0f}"
     small = gain[gain["n"] == 3].groupby(["device", "family"])["gain"].mean()
     out["threeQubitGap"] = f"{small.abs().max():.3f}"
     gain = paired_gain(all_sizes(results))
@@ -182,7 +185,7 @@ def _gate_numbers(results: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     counts = pd.read_csv(results / "gate_counts.csv").groupby(["family", "method", "n"])["cnots"]
     counts = counts.mean()
-    for n, word in ((4, "Four"), (5, "Five"), (8, "Eight"), (10, "Ten")):
+    for n, word in ((4, "Four"), (5, "Five"), (6, "Six"), (8, "Eight"), (10, "Ten")):
         for method in ("isometry", "multiplexed", "schmidt"):
             if ("haar", method, n) in counts.index:
                 out[f"cnots{method.capitalize()}{word}"] = f"{counts['haar', method, n]:,.0f}"
@@ -288,7 +291,7 @@ def _numbers(results: Path) -> dict[str, str]:
 def _device_table() -> str:
     """Mean calibration values over the longest chain simulated on each device."""
     lines = []
-    for name, n in (("manila", 5), ("sherbrooke", 8), ("marrakesh", 8)):
+    for name, n in (("manila", 5), ("sherbrooke", 10), ("marrakesh", 10)):
         device = get_device(name, n)
         gates = list(device.target[device.two_qubit_gate].values())
         qubits = device.target.qubit_properties

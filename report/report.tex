@@ -120,7 +120,9 @@ All blocks sit on neighbouring qubits. Where to put them is not obvious, so four
 $k$: two brick patterns, starting at the first or the second pair, and two staircases, running up or
 down the chain. Each gets three random starts of 50 iterations. The best three of these twelve runs are
 continued until they converge, and the best result is kept. This is a third of the work of finishing
-all twelve, with nearly the same outcome.
+all twelve, with nearly the same outcome. Every $k$ up to 8 is tried and then steps of about a fifth, until the
+circuit can reach any state or has 85 CNOTs (200 for nine and ten qubits). The best circuits stayed below these
+caps.
 
 \medskip
 All five approximate methods use the full list of amplitudes on a classical computer. They save quantum

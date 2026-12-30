@@ -176,7 +176,7 @@ def benchmark(results: Path) -> Figure:
                 ax.set_title(FAMILY_LABELS[family])
         row[0].set_ylabel(DEVICE_LABELS[device], color=INK, fontweight="bold")
     axes[0, 0].set_ylim(0, 1.02)
-    axes[0, 0].xaxis.set_major_locator(FixedLocator(sizes[::2] if len(sizes) > 6 else sizes))
+    axes[0, 0].xaxis.set_major_locator(FixedLocator(sizes[1::2] if len(sizes) > 6 else sizes))
     fig.supxlabel("Qubits", fontsize=9, color=MUTED)
     fig.supylabel("Fidelity under noise", fontsize=9, color=MUTED)
     fig.legend(*axes[1, 0].get_legend_handles_labels(), loc="outside upper center", ncols=2)
@@ -254,7 +254,7 @@ def trainability(results: Path) -> Figure:
     fig, axes = plt.subplots(1, len(sizes), figsize=(7.2, 2.9), sharey=True, squeeze=False)
     for ax, n in zip(axes[0], sizes):
         for method, color, label in (
-            ("variational", BLUE, "Variational, layers"),
+            ("variational", AQUA, "Variational, layers"),
             ("blocks", ORANGE, "CNOT blocks"),
         ):
             part = frame[(frame["n"] == n) & (frame["method"] == method)]
@@ -307,7 +307,7 @@ def answers(results: Path, device: str = "sherbrooke") -> Figure:
 def measurement(results: Path) -> Figure:
     """Fidelity estimated from measurements against the exact value."""
     frame = pd.read_csv(results / "measurement.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.1), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.4), sharex=True, sharey=True)
     for ax, (readout, title) in zip(
         axes, (("raw", "As measured"), ("corrected", "Readout errors corrected"))
     ):

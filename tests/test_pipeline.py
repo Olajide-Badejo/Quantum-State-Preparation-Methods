@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from qstateprep import __version__
-from qstateprep.analysis import paired_gain, selection_quality
+from qstateprep.analysis import all_sizes, paired_gain, selection_quality
 from qstateprep.cli import main
 from qstateprep.experiments import EXPERIMENTS, run_experiment
 from qstateprep.figures import FIGURES
@@ -106,6 +106,14 @@ def test_readme_matches_the_saved_results():
     frame = pd.read_csv(root / "results" / "benchmark.csv")
     large = paired_gain(frame[frame["n"] >= 5])["gain"]
     assert f"{(large > 0).sum()} out of {len(large)}" in readme
+    larger = paired_gain(all_sizes(root / "results").query("n > 8"))["gain"]
+    assert f"{(larger > 0).sum()} out\n  of {len(larger)} for 9 and 10" in readme
+    numbers = (root / "report" / "numbers.tex").read_text(encoding="utf-8")
+    quoted = dict(re.findall(r"newcommand\{\\(\w+)\}\{(.*)\}", numbers))
+    assert f"{quoted['reachBlocksSix']} CNOTs are enough to be exact" in readme
+    assert f"ends up with {quoted['exactHaarSixGates']}\n" in readme
+    assert f"wrong by {float(quoted['sherbrookeIsingEightErrorExact']):.0f}%" in readme
+    assert f"by {quoted['sherbrookeIsingEightErrorTailored']}% with the best approximate" in readme
     assert f"{selection_quality(frame)['mean_loss']:.3f} on average" in readme
 
 
