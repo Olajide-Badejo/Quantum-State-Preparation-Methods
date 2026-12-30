@@ -37,11 +37,8 @@ def candidates(target, n: int, seed: int) -> Iterable[tuple[str, int | None, obj
     """Every method at every level worth trying, as ``(method, level, circuit)``."""
     for method in METHODS.values():
         for level in method.levels(n):
-            if method.name == "variational":
-                circuit = method.build(target, level, seed=seed)
-            else:
-                circuit = method.build(target, level)
-            yield method.name, level, circuit
+            options = {"seed": seed} if method.trained else {}
+            yield method.name, level, method.build(target, level, **options)
 
 
 def _benchmark(task: Task) -> list[Row]:

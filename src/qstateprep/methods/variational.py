@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from qiskit import QuantumCircuit
-from scipy.optimize import minimize
+from scipy.optimize import OptimizeResult, minimize
 
 from ..states import normalize, num_qubits
 
@@ -127,6 +127,19 @@ def _stop_when_solved(intermediate_result) -> None:
         raise StopIteration
 
 
+def descend(ansatz, start: Array, target: Array, iterations: int) -> OptimizeResult:
+    """One L-BFGS run on ``ansatz.loss`` from ``start``."""
+    return minimize(
+        ansatz.loss,
+        start,
+        args=(target,),
+        jac=True,
+        method="L-BFGS-B",
+        options={"maxiter": iterations, "maxfun": 2 * iterations},
+        callback=_stop_when_solved,
+    )
+
+
 def train(
     target: Array, depth: int, restarts: int = 6, seed: int = 0, max_iterations: int = 1000
 ) -> Training:
@@ -136,15 +149,7 @@ def train(
     rng = np.random.default_rng([seed, depth])
     runs = []
     for _ in range(restarts):
-        run = minimize(
-            ansatz.loss,
-            rng.uniform(-np.pi, np.pi, ansatz.size),
-            args=(target,),
-            jac=True,
-            method="L-BFGS-B",
-            options={"maxiter": max_iterations, "maxfun": 2 * max_iterations},
-            callback=_stop_when_solved,
-        )
+        run = descend(ansatz, rng.uniform(-np.pi, np.pi, ansatz.size), target, max_iterations)
         runs.append(run)
         if run.fun < GOOD_ENOUGH:
             break

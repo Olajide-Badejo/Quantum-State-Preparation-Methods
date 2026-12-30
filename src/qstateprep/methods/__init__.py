@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 from qiskit import QuantumCircuit
 
+from .blocks import Blocks, block_levels, blocks, train_blocks
 from .exact import controlled_tree, isometry, multiplexed, schmidt, schmidt_ranks
 from .mps import mps
 from .sparse import keep_largest, sparse
@@ -29,6 +30,7 @@ class Method:
     knob: str | None
     build: Callable[..., QuantumCircuit]
     levels: Callable[[int], tuple[int | None, ...]]
+    trained: bool = False  # trained methods start from random angles and take a seed
 
     @property
     def exact(self) -> bool:
@@ -74,14 +76,19 @@ METHODS: dict[str, Method] = {
             "depth",
             variational,
             lambda n: tuple(sorted({*range(1, n + 2), *range(n + 3, 2 * n, 2), 2 * n})),
+            trained=True,
         ),
+        Method("blocks", "CNOT blocks", "cnots", blocks, block_levels, trained=True),
     )
 }
 
 __all__ = [
     "METHODS",
     "Ansatz",
+    "Blocks",
     "Method",
+    "block_levels",
+    "blocks",
     "controlled_tree",
     "isometry",
     "keep_largest",
@@ -91,6 +98,7 @@ __all__ = [
     "schmidt_ranks",
     "sparse",
     "train",
+    "train_blocks",
     "train_derivative_free",
     "variational",
 ]
