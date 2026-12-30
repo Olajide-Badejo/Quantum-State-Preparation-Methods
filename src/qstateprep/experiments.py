@@ -282,7 +282,7 @@ EXPERIMENTS: dict[str, Experiment] = {
         lambda quick: [
             (family, n, seed, device)
             for n in ((5,) if quick else (10, 9))
-            for family in FAMILIES
+            for family in (("ising", "smooth") if quick else FAMILIES)
             for seed in range(1 if quick else 10)
             for device in (("sherbrooke",) if quick else ("sherbrooke", "marrakesh"))
         ],

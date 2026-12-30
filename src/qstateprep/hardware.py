@@ -23,7 +23,7 @@ from qiskit.transpiler import PassManager, generate_preset_pass_manager
 from qiskit.transpiler.passes import BasisTranslator
 from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
 
-from .evaluate import Compiled
+from .evaluate import NOT_GATES, Compiled
 from .states import normalize, num_qubits
 
 Array = np.ndarray
@@ -136,24 +136,15 @@ def group_paulis(paulis: Iterable[int], n: int) -> list[Basis]:
 
 
 def compile_preparation(
-    circuit: QuantumCircuit,
-    backend: BackendV2,
-    seeds: Sequence[int] = (0, 1, 2, 3),
-    qubits: Sequence[int] | None = None,
+    circuit: QuantumCircuit, backend: BackendV2, seeds: Sequence[int] = (0, 1, 2, 3)
 ) -> Prepared:
-    """Compile once for ``backend`` and keep the seed with the fewest two-qubit gates.
-
-    ``qubits`` fixes the device qubits to start on, for example a chain from ``best_chain``.
-    """
+    """Compile once for ``backend`` and keep the seed with the fewest two-qubit gates."""
     if circuit.num_clbits or circuit.parameters:
         raise ValueError("the circuit must have no classical bits and no free parameters")
     best = None
     for seed in seeds:
         manager = generate_preset_pass_manager(
-            optimization_level=2,
-            backend=backend,
-            seed_transpiler=seed,
-            initial_layout=None if qubits is None else list(qubits),
+            optimization_level=2, backend=backend, seed_transpiler=seed
         )
         out = manager.run(circuit)
         two = sum(1 for i in out.data if len(i.qubits) == 2 and i.operation.name != "barrier")
@@ -167,6 +158,20 @@ def compile_preparation(
     else:
         layout = tuple(out.layout.final_index_layout())
     return Prepared(out, layout, two)
+
+
+def place(compiled: Compiled, qubits: Sequence[int], backend: BackendV2) -> Prepared:
+    """Move a circuit compiled for a chain to the matching ``qubits`` of the whole device.
+
+    The gates stay exactly the same. Delays are dropped, since the device does its own timing.
+    """
+    circuit = QuantumCircuit(backend.num_qubits, global_phase=compiled.circuit.global_phase)
+    for item in compiled.circuit.data:
+        if item.operation.name not in NOT_GATES:
+            chain = (compiled.circuit.find_bit(q).index for q in item.qubits)
+            circuit.append(item.operation, [qubits[p] for p in chain])
+    layout = tuple(qubits[p] for p in compiled.layout)
+    return Prepared(circuit, layout, compiled.two_qubit_gates)
 
 
 def measurement_circuits(

@@ -21,10 +21,12 @@ def _target(args: argparse.Namespace):
     if args.state:
         try:
             target = load_state(args.state, args.probabilities)
-        except (OSError, ValueError) as error:
+        except (OSError, EOFError, ValueError) as error:
             raise SystemExit(f"cannot use {args.state}: {error}") from error
         name = str(args.state)
     else:
+        if args.probabilities:
+            raise SystemExit("--probabilities needs a file with the distribution")
         if args.qubits < 2:
             raise SystemExit("--qubits must be at least 2")
         target = make_target(args.family, min(args.qubits, MOST_QUBITS + 1), args.seed)
@@ -115,9 +117,9 @@ def _measure(args: argparse.Namespace) -> None:
     from .devices import get_device, use_backend
     from .hardware import (
         calibrated_readout_error,
-        compile_preparation,
         connect_backend,
         estimate_fidelity,
+        place,
     )
     from .prepare import prepare
 
@@ -132,7 +134,7 @@ def _measure(args: argparse.Namespace) -> None:
     print(f"{title}, {n} qubits, {name} qubits {device.qubits}")
     print(f"circuit: {best.name}, {best.plan.compiled.two_qubit_gates} two-qubit gates", flush=True)
     if args.ibm:
-        circuit = compile_preparation(best.circuit, backend, qubits=device.qubits)
+        circuit = place(best.plan.compiled, device.qubits, backend)
     else:
         circuit, backend = best.plan.compiled, AerSimulator.from_backend(device.backend)
     found = estimate_fidelity(
@@ -172,6 +174,16 @@ def _figures(args: argparse.Namespace) -> None:
         print(path)
 
 
+def _at_least(lowest: int):
+    def number(text: str) -> int:
+        value = int(text)
+        if value < lowest:
+            raise argparse.ArgumentTypeError(f"must be at least {lowest}")
+        return value
+
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     from .devices import DEVICES
     from .experiments import EXPERIMENTS
@@ -184,7 +196,7 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--family", choices=sorted(FAMILIES), default="ising")
         command.add_argument("--qubits", type=int, default=qubits)
         command.add_argument("--device", choices=sorted(DEVICES), default="sherbrooke")
-        command.add_argument("--seed", type=int, default=0)
+        command.add_argument("--seed", type=_at_least(0), default=0)
         command.add_argument(
             "state",
             nargs="?",
@@ -221,8 +233,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="use this real IBM device ('any' for the least busy one) and its current "
         "calibration; needs a saved account and uses its device time",
     )
-    measure.add_argument("--paulis", type=int, default=200, help="operators to draw")
-    measure.add_argument("--shots", type=int, default=1000, help="shots per circuit")
+    measure.add_argument("--paulis", type=_at_least(2), default=200, help="operators to draw")
+    measure.add_argument("--shots", type=_at_least(2), default=1000, help="shots per circuit")
     measure.set_defaults(action=_measure)
 
     run = commands.add_parser("run", help="run experiments and write CSV files")

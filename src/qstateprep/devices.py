@@ -94,6 +94,30 @@ def _snapshot(name: str) -> BackendV2:
     return getattr(fake_provider, DEVICES[name][0])()
 
 
+def _usable(target: Target, gate: str) -> tuple[set[int], dict[tuple[int, int], float]]:
+    """Qubits and pairs with complete calibration data, the pairs with their error.
+
+    Real devices report nothing for gates that are out of order, so every entry can be missing.
+    """
+
+    def complete(name: str, qubits: tuple[int, ...]) -> bool:
+        props = target[name].get(qubits)
+        return props is not None and None not in (props.error, props.duration) and props.error < 1
+
+    qubits = {
+        q
+        for q in range(target.num_qubits)
+        if all(complete(name, (q,)) for name in (*_ONE_QUBIT_GATES, "measure"))
+        and None not in (target.qubit_properties[q].t1, target.qubit_properties[q].t2)
+    }
+    pairs = {
+        pair: target[gate][pair].error
+        for pair in target[gate]
+        if qubits.issuperset(pair) and complete(gate, pair)
+    }
+    return qubits, pairs
+
+
 @cache
 def best_chain(name: str, n: int) -> tuple[int, ...]:
     """Chain of ``n`` connected qubits with the lowest total gate error.
@@ -104,17 +128,10 @@ def best_chain(name: str, n: int) -> tuple[int, ...]:
     target, gate = _snapshot(name).target, DEVICES[name][1]
     if not 1 <= n <= target.num_qubits:
         raise ValueError(f"{name} has {target.num_qubits} qubits, cannot provide {n}")
-
-    def reported(name: str, qubits: tuple[int, ...]) -> float:
-        props = target[name][qubits]
-        times = [target.qubit_properties[q] for q in qubits]
-        if props is None or props.error is None or any(None in (t.t1, t.t2) for t in times):
-            return 1.0  # no calibration, so stay away from it
-        return float(props.error)
-
+    usable, pairs = _usable(target, gate)
     error: dict[tuple[int, int], float] = {}
-    for a, b in target[gate]:
-        value = reported(gate, (a, b)) + 2 * (reported("sx", (a,)) + reported("sx", (b,)))
+    for (a, b), pair_error in pairs.items():
+        value = pair_error + 2 * (target["sx"][(a,)].error + target["sx"][(b,)].error)
         for edge in ((a, b), (b, a)):
             error[edge] = min(value, error.get(edge, np.inf))
     neighbours: dict[int, list[int]] = {}
@@ -122,7 +139,7 @@ def best_chain(name: str, n: int) -> tuple[int, ...]:
         neighbours.setdefault(a, []).append(b)
 
     best: tuple[float, tuple[int, ...]] = (np.inf, ())
-    stack = [(0.0, (q,)) for q in range(target.num_qubits)]
+    stack = [(0.0, (q,)) for q in sorted(usable)]
     while stack:
         cost, path = stack.pop()
         if cost > best[0]:
@@ -134,7 +151,7 @@ def best_chain(name: str, n: int) -> tuple[int, ...]:
             if q not in path:
                 stack.append((cost + error[path[-1], q], (*path, q)))
     if not best[1]:
-        raise ValueError(f"no chain of {n} qubits on {name}")
+        raise ValueError(f"no chain of {n} calibrated qubits on {name}")
     return best[1]
 
 
@@ -189,7 +206,7 @@ def get_device(
             duration=p.duration, error=_scaled(p.error, noise_scale)
         )
         for (a, b), p in source[gate].items()
-        if a in position and b in position and abs(position[a] - position[b]) == 1
+        if p is not None and a in position and b in position and abs(position[a] - position[b]) == 1
     }
     target.add_instruction(source.operation_from_name(gate), pairs)
     target.add_instruction(

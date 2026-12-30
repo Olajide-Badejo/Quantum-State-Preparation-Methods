@@ -1,13 +1,14 @@
 import numpy as np
 import pytest
 from qiskit import qasm3, qpy
+from qiskit.providers import QubitProperties
 from qiskit.quantum_info import Statevector
 from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 
 from qstateprep import devices, hardware
 from qstateprep.cli import main
 from qstateprep.devices import best_chain, get_device, use_backend
-from qstateprep.evaluate import compile_circuit, estimated_success, evaluate
+from qstateprep.evaluate import compile_circuit, compiled_state, estimated_success, evaluate
 from qstateprep.methods import METHODS
 from qstateprep.metrics import state_fidelity
 from qstateprep.prepare import _best_case, _cnots, load_state, prepare, save_circuit, search
@@ -114,6 +115,49 @@ def test_new_calibration_replaces_the_old_one(live_manila):
     assert get_device(name, 2).qubits != before
 
 
+@pytest.mark.parametrize("damage", ["sx", "x", "measure", "duration", "t1", "pair", "dead pair"])
+def test_incomplete_calibration_is_avoided(live_manila, damage):
+    """Real devices leave out entries of broken gates. Such qubits must not be used."""
+    target = live_manila.target
+    if damage in ("sx", "x"):
+        del target._gate_map[damage][(1,)]
+    elif damage == "measure":
+        target["measure"][(1,)].error = None
+    elif damage == "duration":
+        target["sx"][(1,)].duration = None
+    elif damage == "t1":
+        properties = target.qubit_properties  # a copy, so it has to be set again
+        properties[1] = QubitProperties(t1=None, t2=1e-4)
+        target.qubit_properties = properties
+    else:
+        for pair in ((0, 1), (1, 0), (1, 2), (2, 1)):
+            target["cx"][pair].error = None if damage == "pair" else 1.0
+    name = use_backend(live_manila)
+    assert best_chain(name, 3) == (2, 3, 4)
+    assert evaluate(METHODS["mps"].build(haar(3, 0), 2), haar(3, 0), get_device(name, 3))
+    with pytest.raises(ValueError, match="no chain"):
+        best_chain(name, 4)
+
+
+@pytest.mark.parametrize("method,level", [("sparse", 8), ("blocks", 5)])
+def test_the_device_runs_the_circuit_that_was_rated(live_manila, method, level):
+    """A circuit moved to the whole device keeps its gates and still prepares the state."""
+    target = haar(4, 3)
+    device = get_device("manila", 4, qubits=(4, 3, 2, 1))
+    compiled = compile_circuit(METHODS[method].build(target, level), device)
+    placed = hardware.place(compiled, device.qubits, live_manila)
+    counts = placed.circuit.count_ops()
+    assert counts["cx"] == compiled.two_qubit_gates and "delay" not in counts
+    for item in placed.circuit.data:
+        pair = tuple(placed.circuit.find_bit(q).index for q in item.qubits)
+        assert live_manila.target.instruction_supported(item.operation.name, pair)
+    full = Statevector(placed.circuit).data
+    index = np.arange(16)
+    where = sum(((index >> q) & 1) << p for q, p in enumerate(placed.layout))
+    np.testing.assert_allclose(np.abs(full[where]), np.abs(compiled_state(compiled)), atol=1e-7)
+    assert state_fidelity(compiled_state(compiled), full[where]) == pytest.approx(1)
+
+
 def test_built_in_names_are_protected(live_manila):
     live_manila.name = "sherbrooke"
     with pytest.raises(ValueError, match="built-in"):
@@ -163,8 +207,18 @@ def test_measure_command_on_a_real_device(live_manila, monkeypatch, capsys):
         ["prepare", "--qubits", "11"],
         ["prepare", "--qubits", "3", "--out", "circuit.txt"],
         ["measure", "--qubits", "6", "--device", "manila"],
+        ["measure", "--shots", "1"],
+        ["prepare", "--seed", "-1"],
+        ["prepare", "--probabilities"],
     ],
 )
-def test_commands_reject_bad_input(arguments):
+def test_commands_reject_bad_input(arguments, capsys):
     with pytest.raises(SystemExit):
         main(arguments)
+    capsys.readouterr()
+
+
+def test_an_empty_file_is_reported(tmp_path):
+    (tmp_path / "empty.npy").touch()
+    with pytest.raises(SystemExit, match="cannot use"):
+        main(["prepare", str(tmp_path / "empty.npy")])

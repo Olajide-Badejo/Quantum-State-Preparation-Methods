@@ -49,7 +49,7 @@ def test_limit_and_levels():
     for n in range(2, 11):
         levels = block_levels(n)
         assert list(levels) == sorted(set(levels))
-        assert cnot_limit(n) <= levels[-1] or levels[-1] == 85
+        assert cnot_limit(n) <= levels[-1] or levels[-1] == (85 if n <= 8 else 200)
 
 
 @pytest.mark.parametrize("n,cnots", [(2, 1), (3, 3), (4, 7), (5, 15)])

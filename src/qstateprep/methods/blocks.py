@@ -147,15 +147,14 @@ def cnot_limit(n: int) -> int:
     return max(0, -((n + 1 - 2**n) // 2))
 
 
-MOST_CNOTS = 85  # more than this never pays off with the noise of the devices used here
-
-
 def block_levels(n: int) -> tuple[int, ...]:
     """CNOT counts worth trying: all small ones, then steps of about a fifth.
 
     The last one is slightly above the limit, where training reaches any state.
     """
-    last = min(cnot_limit(n) + max(0, n - 2), MOST_CNOTS)
+    # Beyond these numbers noise costs more than accuracy gains, even on the best device here.
+    most = 85 if n <= 8 else 200
+    last = min(cnot_limit(n) + max(0, n - 2), most)
     levels, count = [], 1
     while count < last:
         levels.append(count)

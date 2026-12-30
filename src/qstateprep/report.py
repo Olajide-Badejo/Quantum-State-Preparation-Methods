@@ -148,6 +148,7 @@ def _benchmark_numbers(results: Path) -> dict[str, str]:
                 out[f"{key}Exact"] = f"{at['f_noisy_exact'].mean():.2f}"
                 out[f"{key}Tailored"] = f"{at['f_noisy_approx'].mean():.2f}"
                 out[f"{key}Gain"] = f"{mean:.2f}"
+                out[f"{key}Loss"] = f"{1 - at['f_noisy_approx'].mean():.2f}"
                 out[f"{key}Low"], out[f"{key}High"] = f"{low:.2f}", f"{high:.2f}"
     out["largerCases"] = f"{(gain['n'] > 8).sum()}"
     out["largerWins"] = f"{(gain[gain['n'] > 8]['gain'] > 0).sum()}"
