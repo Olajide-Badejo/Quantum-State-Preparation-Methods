@@ -12,6 +12,7 @@ from qstateprep.analysis import paired_gain, selection_quality
 from qstateprep.cli import main
 from qstateprep.experiments import EXPERIMENTS, run_experiment
 from qstateprep.figures import FIGURES
+from qstateprep.page import build_page
 from qstateprep.report import readme_table, write_tables
 
 
@@ -31,11 +32,14 @@ def test_quick_run_figures_and_tables(tmp_path):
         assert len(pd.read_csv(results / f"{name}.csv")) > 0
     assert json.loads((results / "versions.json").read_text())["qstateprep"] == __version__
 
-    folders = ["--results", results, "--figures", figures, "--tables", tables]
+    page = tmp_path / "docs" / "index.html"
+    folders = ["--results", results, "--figures", figures, "--tables", tables, "--page", page]
     main(["figures", *map(str, folders)])
     for name in FIGURES:
         assert (figures / f"{name}.png").stat().st_size > 5000
         assert (figures / f"{name}.pdf").stat().st_size > 5000
+
+    assert page.stat().st_size > 20_000
 
     numbers = (tables / "numbers.tex").read_text()
     names = re.findall(r"\\newcommand\{\\(\w+)\}", numbers)
@@ -109,3 +113,9 @@ def test_report_numbers_are_up_to_date(tmp_path):
     root = Path(__file__).parents[1]
     for path in write_tables(root / "results", tmp_path):
         assert path.read_text() == (root / "report" / path.name).read_text(), path.name
+
+
+def test_results_page_is_up_to_date(tmp_path):
+    root = Path(__file__).parents[1]
+    page = build_page(root / "results", tmp_path / "index.html")
+    assert page.read_bytes() == (root / "docs" / "index.html").read_bytes()

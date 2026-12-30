@@ -161,11 +161,13 @@ def _run(args: argparse.Namespace) -> None:
 
 def _figures(args: argparse.Namespace) -> None:
     from .figures import make_figures
+    from .page import build_page
     from .report import write_tables
 
     for path in [
         *make_figures(args.results, args.figures),
         *write_tables(args.results, args.tables),
+        build_page(args.results, args.page),
     ]:
         print(path)
 
@@ -240,10 +242,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--results", type=Path, help="output folder (default: results)")
     run.set_defaults(action=_run)
 
-    figures = commands.add_parser("figures", help="redraw figures and report tables from the CSVs")
+    figures = commands.add_parser("figures", help="redraw figures, report tables and results page")
     figures.add_argument("--results", type=Path, default=Path("results"))
     figures.add_argument("--figures", type=Path, default=Path("figures"))
     figures.add_argument("--tables", type=Path, default=Path("report"))
+    figures.add_argument("--page", type=Path, default=Path("docs/index.html"))
     figures.set_defaults(action=_figures)
     return parser
 

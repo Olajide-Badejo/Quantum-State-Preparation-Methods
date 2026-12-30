@@ -284,7 +284,7 @@ EXPERIMENTS: dict[str, Experiment] = {
             for n in ((5,) if quick else (10, 9))
             for family in FAMILIES
             for seed in range(1 if quick else 10)
-            for device in ("sherbrooke", "marrakesh")
+            for device in (("sherbrooke",) if quick else ("sherbrooke", "marrakesh"))
         ],
     ),
     "measurement": Experiment(
@@ -292,9 +292,9 @@ EXPERIMENTS: dict[str, Experiment] = {
         lambda quick: [
             (family, n, seed, device)
             for n in ((3,) if quick else (6, 5, 4, 3))
-            for family in FAMILIES
+            for family in (("haar", "ising") if quick else FAMILIES)
             for seed in range(1 if quick else 5)
-            for device in ("sherbrooke", "marrakesh")
+            for device in (("sherbrooke",) if quick else ("sherbrooke", "marrakesh"))
         ],
     ),
     "noise_sweep": Experiment(

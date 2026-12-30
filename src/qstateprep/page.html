@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum state preparation on noisy devices</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --muted: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.12);
+  --exact: #257de0;
+  --approx: #f47230;
+  --faded: 0.45;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --muted: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.14);
+    --exact: #338ced;
+    --approx: #e76624;
+    --faded: 0.6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --ink: #efefef;
+  --muted: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.14);
+  --exact: #338ced;
+  --approx: #e76624;
+  --faded: 0.6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 980px; margin: 0 auto; padding: 20px 14px 40px; }
+h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 1.05rem; margin: 0; }
+p { margin: 0 0 8px; max-width: 70ch; }
+a { color: inherit; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 18px 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 4px; font-size: 0.8rem; color: var(--muted); }
+.options { display: flex; flex-wrap: wrap; gap: 4px; }
+.options label { position: relative; }
+.options input { position: absolute; opacity: 0; margin: 0; width: 100%; height: 100%; }
+.options span {
+  display: block;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+  pointer-events: none;
+}
+.options input { cursor: pointer; }
+.options input:checked + span { background: var(--ink); color: var(--surface); }
+.options input:focus-visible + span,
+button:focus-visible, svg:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--exact);
+  outline-offset: 2px;
+}
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; }
+.note { font-size: 0.85rem; color: var(--muted); margin: 4px 0 8px; }
+.keys { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 6px 0; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-right: 12px; }
+.group b { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.keys button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.keys button[aria-pressed="true"] { border-color: var(--ink); }
+.keys button.best { font-weight: 700; }
+.plot { position: relative; }
+svg { display: block; width: 100%; touch-action: pan-y; }
+svg text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg text.name { fill: var(--ink); font-weight: 600; }
+.tip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  width: max-content;
+  max-width: min(270px, 100%);
+}
+.tip:empty { display: none; }
+.tip .row { display: grid; grid-template-columns: 14px 3.6em auto; gap: 6px; align-items: center; }
+.tip strong { text-align: right; font-variant-numeric: tabular-nums; }
+.tip .row span:last-child { color: var(--muted); }
+.tip .row.best span:last-child { color: var(--ink); font-weight: 600; }
+summary { cursor: pointer; font-size: 0.85rem; margin-top: 6px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+th, td { padding: 3px 10px 3px 0; border-bottom: 1px solid var(--grid); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 420px) {
+  table { font-size: 0.76rem; }
+  th, td { padding-right: 6px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Quantum state preparation on noisy devices</h1>
+<p>Which circuit gets a noisy quantum computer closest to a given state? An exact circuit is long
+and every gate adds an error. An approximate circuit misses the target a little but is much
+shorter. These are simulations of IBM devices, averaged over several target states.</p>
+<p><a href="https://github.com/Olajide-Badejo/Quantum-State-Preparation-Methods">Code, report
+and raw data on GitHub</a></p>
+<noscript><p>The charts need JavaScript.</p></noscript>
+
+<div class="controls">
+  <fieldset><legend>Device</legend><div class="options" id="device"></div></fieldset>
+  <fieldset><legend>Kind of state</legend><div class="options" id="family"></div></fieldset>
+  <fieldset><legend>Top chart shows</legend><div class="options" id="quantity"></div></fieldset>
+</div>
+
+<section aria-labelledby="title1">
+  <h2 id="title1"></h2>
+  <p class="note" id="note1"></p>
+  <div class="keys" id="keys1"></div>
+  <div class="plot">
+    <svg id="chart1" tabindex="0" role="group"></svg>
+    <div class="tip" id="tip1" aria-live="polite"></div>
+  </div>
+  <details><summary>Table of these numbers</summary><div class="scroll" id="table1"></div></details>
+</section>
+
+<section aria-labelledby="title2">
+  <div class="head">
+    <h2 id="title2"></h2>
+    <fieldset><legend>Qubits</legend><div class="options" id="qubits"></div></fieldset>
+  </div>
+  <p class="note" id="note2"></p>
+  <div class="keys" id="keys2"></div>
+  <div class="plot">
+    <svg id="chart2" tabindex="0" role="group"></svg>
+    <div class="tip" id="tip2" aria-live="polite"></div>
+  </div>
+  <details><summary>Table of these numbers</summary><div class="scroll" id="table2"></div></details>
+</section>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const NOISY = 0, GATES = 1, IDEAL = 2, TARGETS = 3;
+const QUANTITIES = {
+  noisy: {at: NOISY, label: "Fidelity under noise", title: "Fidelity under noise"},
+  gates: {at: GATES, label: "Two-qubit gates", title: "Two-qubit gates (log scale)"},
+  ideal: {at: IDEAL, label: "Fidelity without noise", title: "Fidelity without noise"},
+};
+const SHAPES = {
+  isometry: "circle", multiplexed: "square", schmidt: "diamond", lowrank: "up",
+  mps: "down", sparse: "plus", variational: "cross", blocks: "ring",
+};
+const UNITS = {rank: "rank ", bond: "bond ", amplitudes: " amplitudes", depth: "depth ",
+  cnots: " CNOTs"};
+const METHODS = DATA.methods;
+const state = {device: null, family: null, quantity: "noisy", n: 6, pinned: null, peek: null};
+let at1 = null, at2 = null;
+
+const byId = (id) => document.getElementById(id);
+const colour = (m) => (m.exact ? "var(--exact)" : "var(--approx)");
+const byName = (name) => METHODS.find((m) => m.name === name);
+
+function el(tag, attributes, text) {
+  const node = document.createElement(tag);
+  for (const key in attributes) node.setAttribute(key, attributes[key]);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function svg(parent, tag, attributes, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const key in attributes) node.setAttribute(key, attributes[key]);
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+function marker(parent, shape, x, y, r, color, ring) {
+  const paths = {
+    square: `M${-r},${-r}h${2 * r}v${2 * r}h${-2 * r}z`,
+    diamond: `M0,${-1.35 * r}L${1.35 * r},0L0,${1.35 * r}L${-1.35 * r},0z`,
+    up: `M0,${-1.3 * r}L${1.25 * r},${r}H${-1.25 * r}z`,
+    down: `M0,${1.3 * r}L${1.25 * r},${-r}H${-1.25 * r}z`,
+    plus: `M${-0.45 * r},${-1.25 * r}h${0.9 * r}v${0.8 * r}h${0.8 * r}v${0.9 * r}` +
+      `h${-0.8 * r}v${0.8 * r}h${-0.9 * r}v${-0.8 * r}h${-0.8 * r}v${-0.9 * r}h${0.8 * r}z`,
+  };
+  paths.cross = paths.plus;
+  const move = `translate(${x},${y})` + (shape === "cross" ? " rotate(45)" : "");
+  const style = shape === "ring"
+    ? {fill: "var(--surface)", stroke: color, "stroke-width": 2}
+    : {fill: color, stroke: ring ? "var(--surface)" : "none", "stroke-width": 1.5};
+  if (shape === "circle" || shape === "ring") {
+    svg(parent, "circle", {r: shape === "ring" ? r : 1.1 * r, transform: move, ...style});
+  } else {
+    svg(parent, "path", {d: paths[shape], transform: move, ...style});
+  }
+}
+
+function icon(m, line) {
+  const box = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  box.setAttribute("aria-hidden", "true");
+  box.style.width = line ? "18px" : "14px";
+  box.style.height = "12px";
+  box.style.flex = "none";
+  if (line) svg(box, "path", {d: "M0,6H18", stroke: colour(m), "stroke-width": 1.5});
+  marker(box, SHAPES[m.name], line ? 9 : 7, 6, 4, colour(m));
+  return box;
+}
+
+const picked = () => (DATA.picked[state.device] || {})[state.family] || {};
+const levels = () => ((DATA.levels[state.device] || {})[state.family] || {})[state.n];
+const sizes = () => Object.keys(picked()).map(Number).sort((a, b) => a - b);
+const atSize = (n) => picked()[n] || {};
+
+/* The exact and the approximate method with the highest fidelity under noise at this size. */
+function best() {
+  const here = atSize(state.n);
+  return [true, false].map((exact) => {
+    const names = METHODS.filter((m) => m.exact === exact && here[m.name]).map((m) => m.name);
+    return names.sort((a, b) => here[b][NOISY] - here[a][NOISY])[0];
+  }).filter(Boolean);
+}
+
+function strong(name) {
+  const one = state.peek || state.pinned;
+  return one ? name === one : best().includes(name);
+}
+
+const fidelity = (v) => v.toFixed(3);
+function count(v) {
+  return Number.isInteger(v) || v >= 100 ? String(Math.round(v)) : v.toFixed(1);
+}
+const show = (quantity, v) => (quantity === GATES ? count(v) : fidelity(v));
+
+function levelText(m, level) {
+  if (level === null) return "";
+  let unit = UNITS[m.knob] || m.knob + " ";
+  if (level === 1) unit = unit.replace(/s$/, "");
+  return unit.startsWith(" ") ? level + unit : unit + level;
+}
+
+/* Scales return a function from value to pixel, with the ticks to draw. */
+function linear(low, high, from, to) {
+  const scale = (v) => from + ((v - low) / (high - low)) * (to - from);
+  scale.ticks = [0, 0.25, 0.5, 0.75, 1];
+  return scale;
+}
+
+function logarithmic(values, from, to) {
+  const min = Math.min(...values), max = Math.max(...values);
+  const steps = [];
+  for (let p = 1; p <= 1e6; p *= 10) steps.push(p, 2 * p, 5 * p);
+  // Circuits without a two-qubit gate have no logarithm, so 0 to 1 gets a short linear stretch.
+  const t = (v) => (v < 1 ? 0.4 * v : 0.4 + Math.log10(v));
+  const low = min < 1 ? 0 : steps.filter((s) => s <= min).pop();
+  const high = steps.find((s) => s >= max && t(s) > t(low));
+  const scale = (v) => from + ((t(v) - t(low)) / (t(high) - t(low))) * (to - from);
+  const wide = t(high) - t(low) > 1.6;
+  scale.ticks = steps.filter((s) => s >= low && s <= high && (!wide || /^10*$/.test(s)));
+  if (min < 1) scale.ticks.unshift(0);
+  return scale;
+}
+
+function frame(id, height, right) {
+  const root = byId(id);
+  const width = Math.max(260, root.parentNode.clientWidth);
+  root.replaceChildren();
+  root.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  root.style.height = height + "px";
+  return {root, width, height, left: 44, right: width - right, top: 24, bottom: height - 40};
+}
+
+function axes(f, x, y, xLabel, yLabel) {
+  for (const v of y.ticks) {
+    svg(f.root, "path", {d: `M${f.left},${y(v)}H${f.right}`, stroke: "var(--grid)"});
+    svg(f.root, "text", {x: f.left - 7, y: y(v) + 4, "text-anchor": "end"}, String(v));
+  }
+  for (const v of x.ticks) {
+    svg(f.root, "text", {x: x(v), y: f.bottom + 17, "text-anchor": "middle"}, String(v));
+  }
+  svg(f.root, "path", {d: `M${f.left},${f.bottom}H${f.right}`, stroke: "var(--axis)"});
+  svg(f.root, "text", {x: (f.left + f.right) / 2, y: f.height - 5, "text-anchor": "middle"},
+    xLabel);
+  svg(f.root, "text", {x: 0, y: 12}, yLabel);
+}
+
+/* Muted methods first, so that the highlighted ones end up on top. */
+function series(f, m, points) {
+  if (!points.length) return;
+  const on = strong(m.name);
+  const group = svg(f.root, "g", {style: on ? "" : "opacity:var(--faded)", "data-method": m.name});
+  if (points.length > 1) {
+    svg(group, "path", {
+      d: "M" + points.map((p) => p.join(",")).join("L"), fill: "none", stroke: colour(m),
+      "stroke-width": on ? 2.5 : 1.2, "stroke-linejoin": "round", "stroke-linecap": "round",
+    });
+  }
+  for (const [px, py] of points) {
+    marker(group, SHAPES[m.name], px, py, on ? 4.5 : 3.5, colour(m), on);
+  }
+}
+
+const ordered = () => [...METHODS].sort((a, b) => strong(a.name) - strong(b.name));
+
+function chart1() {
+  const q = QUANTITIES[state.quantity], all = sizes();
+  const wide = byId("chart1").parentNode.clientWidth >= 620;
+  const f = frame("chart1", 340, wide ? 158 : 12);
+  const values = all.flatMap((n) => Object.values(atSize(n)).map((row) => row[q.at]));
+  if (!values.length) return null;
+  const first = all[0], last = all[all.length - 1];
+  const pad = first === last ? 1 : 0;
+  const x = linear(first - pad, last + pad, f.left + 14, f.right - 14);
+  x.ticks = all;
+  const y = q.at === GATES ? logarithmic(values, f.bottom, f.top)
+    : linear(0, 1, f.bottom, f.top);
+  axes(f, x, y, "Number of qubits", q.title);
+  svg(f.root, "path", {d: `M${x(state.n)},${f.top}V${f.bottom}`, stroke: "var(--axis)",
+    "stroke-dasharray": "6 4", "stroke-width": 1.5});
+  const hair = svg(f.root, "path", {stroke: "var(--muted)", d: ""});
+  const ends = [];
+  for (const m of ordered()) {
+    const points = all.filter((n) => atSize(n)[m.name])
+      .map((n) => [x(n), y(atSize(n)[m.name][q.at])]);
+    series(f, m, points);
+    if (points.length && strong(m.name)) ends.push({m, y: points[points.length - 1][1]});
+  }
+  if (wide) {
+    ends.sort((a, b) => a.y - b.y);
+    ends.forEach((end, i) => {
+      end.at = i ? Math.max(end.y, ends[i - 1].at + 16) : end.y;
+      if (Math.abs(end.at - end.y) > 1) {
+        svg(f.root, "path", {d: `M${f.right - 8},${end.y}L${f.right + 4},${end.at}`,
+          stroke: "var(--axis)", fill: "none"});
+      }
+      svg(f.root, "text", {x: f.right + 7, y: end.at + 4, class: "name"}, end.m.label);
+    });
+  }
+  return {f, x, y, q, hair, all};
+}
+
+function points2() {
+  const rows = levels(), here = atSize(state.n), out = [];
+  for (const m of METHODS) {
+    if (rows && rows[m.name]) {
+      for (const [level, noisy, gates, ideal] of rows[m.name]) {
+        out.push({m, level, noisy, gates, ideal});
+      }
+    } else if (!rows && here[m.name]) {
+      const [noisy, gates, ideal] = here[m.name];
+      out.push({m, level: undefined, noisy, gates, ideal});
+    }
+  }
+  return out;
+}
+
+function chart2() {
+  const points = points2();
+  const f = frame("chart2", 340, 14);
+  if (!points.length) return null;
+  const x = logarithmic(points.map((p) => p.gates), f.left + 10, f.right - 6);
+  const y = linear(0, 1, f.bottom, f.top);
+  axes(f, x, y, "Two-qubit gates (log scale)", "Fidelity under noise");
+  for (const p of points) [p.x, p.y] = [x(p.gates), y(p.noisy)];
+  for (const m of ordered()) {
+    series(f, m, points.filter((p) => p.m === m).map((p) => [p.x, p.y]));
+  }
+  const ring = svg(f.root, "circle", {r: 9, fill: "none", stroke: "var(--ink)",
+    "stroke-width": 1.5, visibility: "hidden"});
+  return {f, points, ring};
+}
+
+function place(tip, width, x, y) {
+  const left = x + 14 + tip.offsetWidth > width ? x - 14 - tip.offsetWidth : x + 14;
+  tip.style.left = Math.max(0, Math.min(left, width - tip.offsetWidth)) + "px";
+  tip.style.top = Math.max(0, y) + "px";
+}
+
+function hover1(n) {
+  const {f, x, y, q, hair} = at1;
+  const tip = byId("tip1"), here = atSize(n), top = best();
+  at1.n = n;
+  hair.setAttribute("d", `M${x(n)},${f.top}V${f.bottom}`);
+  const found = METHODS.filter((m) => here[m.name])
+    .sort((a, b) => (q.at === GATES ? 1 : -1) * (here[a.name][q.at] - here[b.name][q.at]));
+  const targets = Math.max(...found.map((m) => here[m.name][TARGETS]));
+  tip.replaceChildren(el("div", {}, `${n} qubits, mean of ${targets} ` +
+    (targets === 1 ? "target" : "targets")));
+  for (const m of found) {
+    const row = el("div", {class: top.includes(m.name) ? "row best" : "row"});
+    row.append(icon(m), el("strong", {}, show(q.at, here[m.name][q.at])), el("span", {}, m.label));
+    tip.append(row);
+  }
+  place(tip, f.width, x(n), f.top);
+}
+
+function hover2(index) {
+  const p = at2.points[index];
+  if (state.peek !== p.m.name) {
+    state.peek = p.m.name;
+    at2 = chart2();
+  }
+  const q = at2.points[index];
+  at2.index = index;
+  at2.ring.setAttribute("cx", q.x);
+  at2.ring.setAttribute("cy", q.y);
+  at2.ring.setAttribute("visibility", "visible");
+  const tip = byId("tip2");
+  const head = el("div", {class: "row best"});
+  head.append(icon(q.m), el("strong", {}, fidelity(q.noisy)), el("span", {}, q.m.label));
+  const level = q.level === undefined ? "level chosen for each target" : levelText(q.m, q.level);
+  tip.replaceChildren(head);
+  if (level) tip.append(el("div", {}, level));
+  tip.append(el("div", {}, `${count(q.gates)} two-qubit gates`),
+    el("div", {}, `${fidelity(q.ideal)} fidelity without noise`));
+  place(tip, at2.f.width, q.x, q.y > 200 ? q.y - tip.offsetHeight - 8 : q.y + 8);
+}
+
+function leave1() {
+  byId("tip1").replaceChildren();
+  if (at1) at1.hair.setAttribute("d", "");
+}
+
+function leave2() {
+  byId("tip2").replaceChildren();
+  if (state.peek) {
+    state.peek = null;
+    at2 = chart2();
+  } else if (at2) {
+    at2.ring.setAttribute("visibility", "hidden");
+  }
+}
+
+function pointer(event, chart) {
+  const box = chart.f.root.getBoundingClientRect();
+  const scale = chart.f.width / box.width;
+  return [(event.clientX - box.left) * scale, (event.clientY - box.top) * scale];
+}
+
+function nearestSize(event) {
+  const [px] = pointer(event, at1);
+  return at1.all.reduce((a, b) => (Math.abs(at1.x(b) - px) < Math.abs(at1.x(a) - px) ? b : a));
+}
+
+function nearestPoint(event) {
+  const [px, py] = pointer(event, at2);
+  let found = -1, closest = 30;
+  at2.points.forEach((p, i) => {
+    // Points of a highlighted method win when two are about as close.
+    const d = Math.hypot(p.x - px, p.y - py) - (strong(p.m.name) ? 3 : 0);
+    if (d < closest) [found, closest] = [i, d];
+  });
+  return found;
+}
+
+function legends() {
+  const here = atSize(state.n), top = best();
+  for (const id of ["keys1", "keys2"]) {
+    const box = byId(id);
+    if (!box.firstChild) {
+      for (const [exact, name] of [[true, "Exact"], [false, "Approximate"]]) {
+        const group = el("div", {class: "group"});
+        group.append(el("b", {}, name));
+        for (const m of METHODS.filter((method) => method.exact === exact)) {
+          const button = el("button", {type: "button", "data-method": m.name});
+          button.append(icon(m, true), document.createTextNode(m.label));
+          const peek = (on) => {
+            state.peek = on ? m.name : null;
+            charts();
+          };
+          button.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && peek(true));
+          button.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && peek(false));
+          button.addEventListener("focus", () => button.matches(":focus-visible") && peek(true));
+          button.addEventListener("blur", () => state.peek === m.name && peek(false));
+          button.addEventListener("click", () => {
+            state.pinned = state.pinned === m.name ? null : m.name;
+            state.peek = null;
+            legends();
+            charts();
+          });
+          group.append(button);
+        }
+        box.append(group);
+      }
+    }
+    for (const button of box.querySelectorAll("button")) {
+      const name = button.dataset.method;
+      button.setAttribute("aria-pressed", state.pinned === name);
+      button.className = top.includes(name) ? "best" : "";
+      button.hidden = !Object.values(picked()).some((row) => row[name]);
+    }
+  }
+}
+
+function table(id, head, rows) {
+  const node = el("table", {});
+  const line = (cells, tag) => {
+    const tr = el("tr", {});
+    cells.forEach((cell, i) => tr.append(el(i ? tag : "th", i ? {} : {scope: "row"}, cell)));
+    node.append(tr);
+  };
+  line(head, "th");
+  rows.forEach((row) => line(row, "td"));
+  byId(id).replaceChildren(node);
+}
+
+function tables() {
+  const q = QUANTITIES[state.quantity], all = sizes();
+  table("table1", [`${q.label} by qubits`, ...all.map(String)],
+    METHODS.filter((m) => all.some((n) => atSize(n)[m.name])).map((m) => [m.label,
+      ...all.map((n) => (atSize(n)[m.name] ? show(q.at, atSize(n)[m.name][q.at]) : ""))]));
+  table("table2", ["Method", "Level", "Two-qubit gates", "Under noise", "Without noise"],
+    points2().map((p) => [p.m.label,
+      p.level === undefined ? "chosen per target" : levelText(p.m, p.level) || "exact",
+      count(p.gates), fidelity(p.noisy), fidelity(p.ideal)]));
+}
+
+function charts() {
+  byId("tip1").replaceChildren();
+  byId("tip2").replaceChildren();
+  at1 = chart1();
+  at2 = chart2();
+}
+
+function radios(id, options, value, choose) {
+  const box = byId(id);
+  box.replaceChildren();
+  for (const [key, text] of options) {
+    const label = el("label", {});
+    const input = el("input", {type: "radio", name: id, value: key});
+    input.checked = String(key) === String(value);
+    input.addEventListener("change", () => choose(key));
+    label.append(input, el("span", {}, text));
+    box.append(label);
+  }
+}
+
+function render() {
+  const all = sizes();
+  if (all.length && !all.includes(state.n)) {
+    state.n = all.filter((n) => n <= state.n).pop() || all[0];
+  }
+  const families = DATA.picked[state.device] || {};
+  radios("qubits", all.map((n) => [n, String(n)]), state.n, choose("n"));
+  const q = QUANTITIES[state.quantity];
+  const where = `${DATA.devices[state.device]}, ${DATA.families[state.family].toLowerCase()} states`
+    .replace("ising", "Ising");
+  const top = best().map((name) => byName(name).label);
+  byId("title1").textContent = `${q.label} by number of qubits: ${where}`;
+  byId("note1").textContent =
+    "Each method uses the level that calibration data rate best for that target. In bold: the " +
+    `best exact and the best approximate method under noise at ${state.n} qubits (` +
+    `${top.join(" and ")}).` +
+    (state.quantity === "ideal" ? " The exact methods sit at 1 and hide each other." : "") +
+    " Click a size to show it below.";
+  byId("title2").textContent = `Gates against fidelity at ${state.n} qubits: ${where}`;
+  const complete = Object.keys((DATA.levels[state.device] || {})[state.family] || {});
+  byId("note2").textContent = levels()
+    ? "Every level of every method, joined in order. Up and to the left is better."
+    : `Above ${Math.max(...complete.map(Number))} qubits only the level picked for each target ` +
+      "was simulated, so each method has one point.";
+  byId("chart1").setAttribute("aria-label",
+    `${q.label} by number of qubits. Arrow keys move, Enter picks the size.`);
+  byId("chart2").setAttribute("aria-label",
+    "Two-qubit gates against fidelity under noise. Arrow keys step through the points.");
+  for (const input of document.querySelectorAll("#family input")) {
+    input.disabled = !families[input.value];
+  }
+  legends();
+  charts();
+  tables();
+}
+
+function choose(key) {
+  return (value) => {
+    state[key] = value;
+    state.peek = null;
+    render();
+    // The size buttons are rebuilt, so keyboard users need their focus back.
+    if (key === "n") byId("qubits").querySelector("input:checked").focus({preventScroll: true});
+  };
+}
+
+function start() {
+  const devices = Object.keys(DATA.devices).filter((d) => DATA.picked[d]);
+  state.device = devices[0];
+  const families = Object.keys(DATA.families).filter((k) => DATA.picked[state.device][k]);
+  state.family = families[0];
+  radios("device", devices.map((d) => [d, DATA.devices[d]]), state.device, (value) => {
+    state.device = value;
+    if (!DATA.picked[value][state.family]) {
+      state.family = Object.keys(DATA.picked[value])[0];
+      byId("family").querySelector(`input[value="${state.family}"]`).checked = true;
+    }
+    choose("device")(value);
+  });
+  radios("family", Object.entries(DATA.families), state.family, choose("family"));
+  radios("quantity", Object.entries(QUANTITIES).map(([k, q]) => [k, q.label]), state.quantity,
+    choose("quantity"));
+
+  const one = byId("chart1"), two = byId("chart2");
+  one.addEventListener("pointermove", (e) => at1 && hover1(nearestSize(e)));
+  one.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && leave1());
+  one.addEventListener("click", (e) => {
+    if (!at1) return;
+    const n = nearestSize(e);
+    state.n = n;
+    render();
+    hover1(n);
+  });
+  one.addEventListener("keydown", (e) => {
+    if (!at1) return;
+    let n = at1.n === undefined ? state.n : at1.n;
+    const i = at1.all.indexOf(n);
+    if (e.key === "ArrowRight") n = at1.all[Math.min(i + 1, at1.all.length - 1)];
+    else if (e.key === "ArrowLeft") n = at1.all[Math.max(i - 1, 0)];
+    else if (e.key === "Enter" || e.key === " ") {
+      state.n = n;
+      render();
+    } else if (e.key === "Escape") return leave1();
+    else return;
+    e.preventDefault();
+    hover1(n);
+  });
+  one.addEventListener("blur", leave1);
+  const point = (e) => {
+    if (!at2) return;
+    const i = nearestPoint(e);
+    if (i < 0) leave2();
+    else hover2(i);
+  };
+  two.addEventListener("pointermove", point);
+  two.addEventListener("click", point);
+  two.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && leave2());
+  two.addEventListener("keydown", (e) => {
+    if (!at2) return;
+    const total = at2.points.length;
+    const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+    if (e.key === "Escape") return leave2();
+    if (!step) return;
+    e.preventDefault();
+    const from = at2.index === undefined ? (step > 0 ? -1 : 0) : at2.index;
+    hover2((from + step + total) % total);
+  });
+  two.addEventListener("blur", leave2);
+
+  let width = 0;
+  new ResizeObserver(() => {
+    const now = one.parentNode.clientWidth;
+    if (now !== width) {
+      width = now;
+      charts();
+    }
+  }).observe(one.parentNode);
+  render();
+}
+
+start();
+</script>
+</body>
+</html>
