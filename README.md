@@ -11,7 +11,7 @@ for states of 3 to 10 qubits, picks a good one from calibration data alone, and 
 your own state as a file.
 
 - **Report:** [report/report.pdf](report/report.pdf)
-- **Interactive results:** `docs/index.html`, one file that works offline. Download it and open it in a browser.
+- **Interactive results:** [olajide-badejo.github.io/Quantum-State-Preparation-Methods](https://olajide-badejo.github.io/Quantum-State-Preparation-Methods/)
 
 ## Results
 
