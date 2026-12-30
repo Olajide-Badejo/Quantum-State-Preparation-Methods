@@ -10,7 +10,10 @@ import pandas as pd
 
 from .analysis import (
     APPROXIMATE,
+    CASE,
     EXACT,
+    all_sizes,
+    answer_error,
     paired_gain,
     per_method,
     pick,
@@ -18,6 +21,7 @@ from .analysis import (
     summarize,
 )
 from .devices import get_device
+from .methods.blocks import block_levels
 from .metrics import bootstrap_mean
 
 
@@ -53,11 +57,20 @@ def ablation_best(frame: pd.DataFrame, step: Step, method: str) -> pd.DataFrame:
 
 FAMILY_NAMES = {"haar": "Random", "sparse": "Sparse", "ising": "Ising", "smooth": "Smooth"}
 SCALE_WORDS = {0.001: "Thousandth", 0.01: "Hundredth", 0.1: "Tenth", 1.0: "One", 3.0: "Three"}
-NUMBER_WORDS = {3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight"}
+NUMBER_WORDS = {
+    2: "Two",
+    3: "Three",
+    4: "Four",
+    5: "Five",
+    6: "Six",
+    7: "Seven",
+    8: "Eight",
+    9: "Nine",
+    10: "Ten",
+}
 
 
-def _numbers(results: Path) -> dict[str, str]:
-    """Values quoted in the text, keyed by LaTeX macro name."""
+def _correction_numbers(results: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     ablation = pd.read_csv(results / "ablation.csv")
     for key, step in zip(("Old", "Compiler", "Training", "Idle"), ABLATION_STEPS):
@@ -82,7 +95,25 @@ def _numbers(results: Path) -> dict[str, str]:
     for name, rows in (("Capped", capped), ("Trained", trained)):
         for depth, word in ((2, "Two"), (4, "Four")):
             out[f"ideal{name}{word}"] = f"{rows[rows['level'] == depth]['f_ideal'].mean():.2f}"
+    return out
 
+
+def _block_numbers(frame: pd.DataFrame) -> dict[str, str]:
+    """The block circuits against the best of the other approximate methods."""
+    rest = tuple(m for m in APPROXIMATE if m != "blocks")
+    new, old = pick(frame, ("blocks",)), pick(frame, rest)
+    difference = new["f_noisy"] - old["f_noisy"]
+    return {
+        "blocksWins": f"{100 * np.mean(difference > 0):.0f}",
+        "blocksGain": f"{difference.mean():.3f}",
+        "blocksWorst": f"{-difference.min():.3f}",
+        "blocksBest": f"{difference.max():.2f}",
+        "blocksRouted": f"{(new['two_qubit_gates'] > new['level']).sum()}",
+    }
+
+
+def _benchmark_numbers(results: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
     frame = pd.read_csv(results / "benchmark.csv")
     out["benchmarkRows"] = f"{len(frame):,}"
     out["benchmarkTargets"] = f"{len(frame.groupby(['family', 'n', 'seed'])):,}"
@@ -95,18 +126,18 @@ def _numbers(results: Path) -> dict[str, str]:
     solved = chosen[chosen["f_ideal"] > 1 - 1e-6]["n"]
     out["solvedCases"], out["solvedLargeCases"] = f"{len(solved)}", f"{(solved >= 5).sum()}"
     random = frame[(frame["family"] == "haar") & (frame["n"] == 6)]
-    for device in random["device"].unique():  # depth 11 is the first with enough angles
-        full = random[
-            (random["device"] == device)
-            & (random["method"] == "variational")
-            & (random["level"] == 11)
-        ]["f_noisy"].mean()
+    longest = random[(random["method"] == "blocks") & (random["level"] == block_levels(6)[-1])]
+    for device in random["device"].unique():  # the longest block circuit reaches any state
+        full = longest[longest["device"] == device]["f_noisy"].mean()
         part = random[random["device"] == device]
         low, high = (pick(part, group)["f_noisy"].mean() for group in (EXACT, APPROXIMATE))
-        out[f"{device}FullDepth"] = f"{full:.2f}"
+        out[f"{device}FullBlocks"] = f"{full:.2f}"
         out[f"{device}WiringShare"] = f"{100 * (full - low) / (high - low):.0f}"
+    if len(longest):
+        out["fullBlocksError"] = f"{(1 - longest['f_ideal']).max():.0e}"
     small = gain[gain["n"] == 3].groupby(["device", "family"])["gain"].mean()
     out["threeQubitGap"] = f"{small.abs().max():.3f}"
+    gain = paired_gain(all_sizes(results))
     for device in frame["device"].unique():
         for family in frame["family"].unique():
             part = gain[(gain["device"] == device) & (gain["family"] == family)]
@@ -118,6 +149,9 @@ def _numbers(results: Path) -> dict[str, str]:
                 out[f"{key}Tailored"] = f"{at['f_noisy_approx'].mean():.2f}"
                 out[f"{key}Gain"] = f"{mean:.2f}"
                 out[f"{key}Low"], out[f"{key}High"] = f"{low:.2f}", f"{high:.2f}"
+    out["largerCases"] = f"{(gain['n'] > 8).sum()}"
+    out["largerWins"] = f"{(gain[gain['n'] > 8]['gain'] > 0).sum()}"
+    out["targetsPerLargerCase"] = f"{gain[gain['n'] > 8]['seed'].nunique()}"
     case = ["device", "family", "n", "seed"]
     score = {
         m: frame[frame["method"] == m].set_index(case)["f_noisy"] for m in ("isometry", "schmidt")
@@ -138,7 +172,13 @@ def _numbers(results: Path) -> dict[str, str]:
         if n in (6, 8):
             key = f"mean{family.capitalize()}{NUMBER_WORDS[n]}{method.capitalize()}"
             out[key] = f"{value:.2f}"
+    if len(large):
+        out |= _block_numbers(frame[frame["n"] >= 5])
+    return out
 
+
+def _gate_numbers(results: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
     counts = pd.read_csv(results / "gate_counts.csv").groupby(["family", "method", "n"])["cnots"]
     counts = counts.mean()
     for n, word in ((4, "Four"), (5, "Five"), (8, "Eight"), (10, "Ten")):
@@ -148,7 +188,11 @@ def _numbers(results: Path) -> dict[str, str]:
     if ("smooth", "controlled tree", 5) in counts.index:
         out["cnotsTreeFive"] = f"{counts['smooth', 'controlled tree', 5]:,.0f}"
         out["cnotsMultiplexedRealFive"] = f"{counts['smooth', 'multiplexed', 5]:,.0f}"
+    return out
 
+
+def _sweep_numbers(results: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
     sweep = pd.read_csv(results / "noise_sweep.csv")
     gain = paired_gain(sweep)
     out["sweepWins"] = f"{100 * np.mean(gain['gain'] > 0):.0f}"
@@ -163,16 +207,81 @@ def _numbers(results: Path) -> dict[str, str]:
     lowest = sweep[
         (sweep["family"] == "haar") & (sweep["noise_scale"] == sweep["noise_scale"].min())
     ]
-    for method in ("schmidt", "variational"):
+    for method in ("schmidt", "variational", "blocks"):
         best = pick(lowest, (method,))
         out[f"lowNoise{method.capitalize()}Gates"] = f"{best['two_qubit_gates'].mean():.0f}"
-
-    training = pd.read_csv(results / "trainability.csv")
-    enough = training["parameters"] >= training["state_parameters"]
-    out["trainedRuns"] = f"{enough.sum()}"
-    out["trainedStarts"] = f"{training[enough]['restarts'].sum()}"
-    out["trainedSolved"] = f"{(training[enough]['f_ideal'] > 1 - 1e-6).sum()}"
     return out
+
+
+def _training_numbers(results: Path) -> dict[str, str]:
+    """Fewest CNOTs with which every random target was reached."""
+    out: dict[str, str] = {}
+    frame = pd.read_csv(results / "trainability.csv")
+    frame["solved"] = frame["f_ideal"] > 1 - 1e-6
+    for (n, method), part in frame.groupby(["n", "method"]):
+        solved = part.groupby("cnots")["solved"].all()
+        count = solved[solved].index.min()  # NaN if never
+        if n in NUMBER_WORDS and count == count:
+            out[f"reach{method.capitalize()}{NUMBER_WORDS[n]}"] = f"{count:.0f}"
+    layers = frame[frame["method"] == "variational"]
+    enough = layers[layers["parameters"] >= 2 ** (layers["n"] + 1) - 2]
+    out["trainedRuns"] = f"{len(enough)}"
+    out["trainedSolved"] = f"{enough['solved'].sum()}"
+    out["trainedStarts"] = f"{enough['restarts'].sum():.0f}"
+    return out
+
+
+def _answer_numbers(results: Path) -> dict[str, str]:
+    """Errors of the energy and of the mean, for the picks of both groups."""
+    out: dict[str, str] = {}
+    frame = all_sizes(results)
+    frame = frame[frame["answer"].notna()]
+    frame = frame.assign(error=answer_error(frame))
+    for group, name in ((EXACT, "Exact"), (APPROXIMATE, "Tailored")):
+        means = pick(frame, group).groupby(["device", "family", "n"])["error"].mean()
+        for (device, family, n), value in means.items():
+            key = f"{device}{family.capitalize()}{NUMBER_WORDS[n]}"
+            out[f"{key}Error{name}"] = f"{value:.1f}"
+    chosen = pick(frame[frame["family"] == "ising"], EXACT + APPROXIMATE)
+    out["energyRank"] = f"{chosen['error'].corr(1 - chosen['f_noisy'], method='spearman'):.2f}"
+    best = frame.loc[frame.groupby(CASE)["error"].idxmin()].sort_values(CASE)
+    chosen = pick(frame, EXACT + APPROXIMATE)
+    for family in ("ising", "smooth"):
+        ours, ideal = (f[f["family"] == family]["error"].mean() for f in (chosen, best))
+        out[f"{family}PickError"], out[f"{family}LeastError"] = f"{ours:.2f}", f"{ideal:.2f}"
+    return out
+
+
+def _measurement_numbers(results: Path) -> dict[str, str]:
+    """How well the fidelity estimated from measurements agrees with the exact one."""
+    out: dict[str, str] = {}
+    frame = pd.read_csv(results / "measurement.csv")
+    frame["error"] = frame["f_measured"] - frame["f_noisy"]
+    for readout, part in frame.groupby("readout"):
+        out[f"{readout}Bias"] = f"{-part['error'].mean():.3f}"
+        out[f"{readout}Spread"] = f"{part['error'].std():.3f}"
+        inside = (part["error"].abs() < 2 * part["standard_error"]).mean()
+        out[f"{readout}Coverage"] = f"{100 * inside:.0f}"
+    out["measuredCases"] = f"{(frame['readout'] == 'corrected').sum()}"
+    out["measuredPaulis"] = f"{frame['paulis'].iloc[0]}"
+    out["measuredShots"] = f"{frame['shots'].iloc[0]:,}"
+    largest = frame[frame["n"] == frame["n"].max()].groupby("family")["circuits"].mean()
+    out["circuitsHaar"], out["circuitsIsing"] = f"{largest['haar']:.0f}", f"{largest['ising']:.0f}"
+    return out
+
+
+def _numbers(results: Path) -> dict[str, str]:
+    """Values quoted in the text, keyed by LaTeX macro name."""
+    parts = (
+        _correction_numbers,
+        _benchmark_numbers,
+        _gate_numbers,
+        _sweep_numbers,
+        _training_numbers,
+        _answer_numbers,
+        _measurement_numbers,
+    )
+    return {name: value for part in parts for name, value in part(results).items()}
 
 
 def _device_table() -> str:
@@ -197,15 +306,15 @@ def _device_table() -> str:
 
 def _benchmark_table(results: Path) -> str:
     """Fidelity of the best exact and best approximate method, by family and size."""
-    frame = pd.read_csv(results / "benchmark.csv")
+    frame = all_sizes(results)
     lines = []
     for device in ("sherbrooke", "marrakesh"):
-        lines.append(rf"\multicolumn{{8}}{{l}}{{\textit{{{device.capitalize()}}}}} \\")
+        lines.append(rf"\multicolumn{{10}}{{l}}{{\textit{{{device.capitalize()}}}}} \\")
         for family, name in FAMILY_NAMES.items():
             part = frame[(frame["device"] == device) & (frame["family"] == family)]
             for methods, label in ((EXACT, "exact"), (APPROXIMATE, "approx.")):
                 stats = summarize(pick(part, methods), ["n"]).set_index("n")["mean"]
-                cells = " & ".join(f"{stats.get(n, np.nan):.2f}" for n in range(3, 9))
+                cells = " & ".join(f"{stats.get(n, np.nan):.2f}" for n in range(3, 11))
                 lines.append(rf"{name if label == 'exact' else ''} & {label} & {cells} \\")
         if device == "sherbrooke":
             lines.append(r"\midrule")
@@ -230,16 +339,16 @@ def _choice_table(results: Path) -> str:
 
 def readme_table(results: Path) -> str:
     """Markdown table for the README: best exact against best approximate method."""
-    gain = paired_gain(pd.read_csv(results / "benchmark.csv"))
+    gain = paired_gain(all_sizes(results))
     means = gain.groupby(["device", "family", "n"])[["f_noisy_exact", "f_noisy_approx"]].mean()
     lines = [
-        "| Device | State | 4 qubits | 6 qubits | 8 qubits |",
-        "|---|---|---|---|---|",
+        "| Device | State | 4 qubits | 6 qubits | 8 qubits | 10 qubits |",
+        "|---|---|---|---|---|---|",
     ]
     for device in ("sherbrooke", "marrakesh"):
         for family, name in FAMILY_NAMES.items():
             cells = [
-                "{:.2f} / **{:.2f}**".format(*means.loc[(device, family, n)]) for n in (4, 6, 8)
+                "{:.2f} / **{:.2f}**".format(*means.loc[(device, family, n)]) for n in (4, 6, 8, 10)
             ]
             lines.append(f"| {device.capitalize()} | {name} | {' | '.join(cells)} |")
     return "\n".join(lines) + "\n"

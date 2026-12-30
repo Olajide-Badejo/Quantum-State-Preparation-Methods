@@ -51,21 +51,23 @@ This report asks when that happens. More precisely:
   \item How much better would the hardware have to be before the answer changes?
   \item Can the best method be picked in advance, from calibration data, without simulating or
     running every candidate?
+  \item Does a higher fidelity pay off in the end, when the state is used to compute something?
+  \item How could all this be checked on a real device, which does not show its density matrix?
 \end{enumerate}
 
 An earlier version of this project, a course notebook from February 2026, asked the first question
 for up to five qubits and concluded that a shallow variational circuit beats exact synthesis at five
 qubits. Going through it again I found that several of its settings had decided the outcome.
 Section~\ref{sec:correction} takes them one at a time and shows what each did. The rest of the
-report covers new ground: more methods, states with structure, three devices, up to eight qubits, and
-\targetsPerCase{} targets for every setting instead of one.
+report covers new ground: more methods, states with structure, three devices, up to ten qubits, and
+many targets for every setting instead of one.
 
 \section{Methods}
 \label{sec:methods}
 
 A target is a unit vector $\ket{\psi}=\sum_x a_x\ket{x}$ with $2^n$ complex amplitudes, given
-explicitly. Seven methods turn it into a circuit. Three are exact and work for any state. The other
-four have a knob that trades accuracy for circuit length.
+explicitly. Eight methods turn it into a circuit. Three are exact and work for any state. The other
+five have a knob that trades accuracy for circuit length.
 
 \paragraph{Isometry.} Qiskit's built-in \texttt{StatePreparation}~\cite{qiskit2024} follows the
 isometry decomposition of Iten et al.~\cite{iten2016}. With all qubits connected it used
@@ -106,8 +108,22 @@ $1-|\langle\psi|\phi(\theta)\rangle|^2$ with L-BFGS~\cite{byrd1995}, using exact
 forward and one backward pass~\cite{jones2020} and up to six random starts. The depths tried run from
 1 to $2n$; above $n+1$ only every second depth is tried.
 
+\paragraph{CNOT blocks.} The layers above are wasteful. Neighbouring CNOTs share their rotations, so
+each CNOT brings only a little more than two new angles, and it has room for four. A general rotation behind a CNOT
+has three angles on each qubit, but one of them can be moved to the front of the CNOT, and $R_y$ and $R_z$
+remain. The circuit used here is a product state followed by $k$ blocks, each made of one CNOT and these four
+rotations, which gives $2n+4k$ angles. Madden and Simonetto~\cite{madden2022} compile unitaries
+from the same block, and Ben-Dov et al.~\cite{bendov2024} approximate states with staircases of
+two-qubit gates.
+
+All blocks sit on neighbouring qubits. Where to put them is not obvious, so four placements are trained for every
+$k$: two brick patterns, starting at the first or the second pair, and two staircases, running up or
+down the chain. Each gets three random starts of 50 iterations. The best three of these twelve runs are
+continued until they converge, and the best result is kept. This is a third of the work of finishing
+all twelve, with nearly the same outcome.
+
 \medskip
-All four approximate methods use the full list of amplitudes on a classical computer. They save quantum
+All five approximate methods use the full list of amplitudes on a classical computer. They save quantum
 gates, not classical memory.
 
 \section{Setup}
@@ -115,7 +131,8 @@ gates, not classical memory.
 
 \subsection{Target states}
 
-Four families are used, each with \targetsPerCase{} seeded instances per qubit number.
+Four families are used, each with \targetsPerCase{} seeded instances per qubit number up to eight qubits, and
+\targetsPerLargerCase{} for nine and ten.
 \emph{Random} states are drawn from the Haar measure and have no structure. \emph{Sparse} states have
 $n$ random complex amplitudes at random positions. \emph{Ising} states are ground states of an open
 transverse-field chain with couplings and fields drawn from $[0.5,1.5]$. \emph{Smooth} states hold the
@@ -150,12 +167,14 @@ the circuit with the fewest two-qubit gates is kept; every method gets the same 
 compiled circuit is then scheduled as late as possible, which turns waiting time into explicit delays.
 The noise model applies depolarising and relaxation errors to each gate, scaled to its measured error,
 and relaxation to every delay. The final density matrix $\rho$ is computed exactly, without sampling.
+Up to eight qubits this is done for every method at every level. For nine and ten qubits only the level that
+each method would pick by the rule of Section~\ref{sec:rule} is simulated.
 
 \subsection{Measures}
 
 The score is the state fidelity $\Fnoisy=\bra{\psi}\rho\ket{\psi}$~\cite{jozsa1994,nielsenchuang2010}.
 The fidelity of the same circuit without noise is called $\Fideal$. Means come with 95\% bootstrap
-intervals over the \targetsPerCase{} targets. Readout errors are not part of this score, because they affect
+intervals over the targets. Readout errors are not part of this score, because they affect
 the measurement and not the prepared state.
 
 The first version also reported how well the measured bit strings match the ideal distribution. That
@@ -167,7 +186,7 @@ et al.~\cite{lubinski2023}. The discussion below uses the state fidelity only.
 \subsection{Picking the level without a simulation}
 \label{sec:rule}
 
-Four of the methods come with a knob, and someone with a real device cannot look up which setting
+Five of the methods come with a knob, and someone with a real device cannot look up which setting
 gives the best $\Fnoisy$. So the choice has to be made from calibration data. Each gate $g$ with reported
 error $e_g$ on a $d$-dimensional space keeps the state intact with probability
 $1-e_g(d+1)/d$. A qubit that waits for a time $t$ keeps it with
@@ -191,10 +210,19 @@ Section~\ref{sec:estimate}.
 \bibitem{araujo2024} I.~F. Araujo, C. Blank, I.~C.~S. Araújo and A.~J. da Silva, Low-rank quantum
   state preparation, \emph{IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst.} \textbf{43}, 161
   (2024).
+\bibitem{ashhab2022} S. Ashhab, N. Yamamoto, F. Yoshihara and K. Semba, Numerical analysis of quantum
+  circuits for state preparation and unitary operator synthesis, \emph{Phys. Rev. A} \textbf{106}, 022426
+  (2022).
+\bibitem{bendov2024} M. Ben-Dov, D. Shnaiderov, A. Makmal and E.~G. Dalla Torre, Approximate encoding of
+  quantum states using shallow circuits, \emph{npj Quantum Inf.} \textbf{10}, 65 (2024).
 \bibitem{byrd1995} R.~H. Byrd, P. Lu, J. Nocedal and C. Zhu, A limited memory algorithm for bound
   constrained optimization, \emph{SIAM J. Sci. Comput.} \textbf{16}, 1190 (1995).
 \bibitem{cerezo2021} M. Cerezo et al., Variational quantum algorithms, \emph{Nat. Rev. Phys.}
   \textbf{3}, 625 (2021).
+\bibitem{dasilva2011} M.~P. da Silva, O. Landon-Cardinal and D. Poulin, Practical characterization of
+  quantum devices without tomography, \emph{Phys. Rev. Lett.} \textbf{107}, 210404 (2011).
+\bibitem{flammia2011} S.~T. Flammia and Y.-K. Liu, Direct fidelity estimation from few Pauli measurements,
+  \emph{Phys. Rev. Lett.} \textbf{106}, 230501 (2011).
 \bibitem{gleinig2021} N. Gleinig and T. Hoefler, An efficient algorithm for sparse quantum state
   preparation, in \emph{58th ACM/IEEE Design Automation Conference}, p.~433 (2021).
 \bibitem{grover2002} L. Grover and T. Rudolph, Creating superpositions that correspond to efficiently
@@ -212,6 +240,8 @@ Section~\ref{sec:estimate}.
   molecules and quantum magnets, \emph{Nature} \textbf{549}, 242 (2017).
 \bibitem{lubinski2023} T. Lubinski et al., Application-oriented performance benchmarks for quantum
   computing, \emph{IEEE Trans. Quantum Eng.} \textbf{4}, 1 (2023).
+\bibitem{madden2022} L. Madden and A. Simonetto, Best approximate quantum compiling problems, \emph{ACM
+  Trans. Quantum Comput.} \textbf{3}(2), 7 (2022).
 \bibitem{mcclean2018} J.~R. McClean, S. Boixo, V.~N. Smelyanskiy, R. Babbush and H. Neven, Barren
   plateaus in quantum neural network training landscapes, \emph{Nat. Commun.} \textbf{9}, 4812 (2018).
 \bibitem{mottonen2005} M. Möttönen, J.~J. Vartiainen, V. Bergholm and M.~M. Salomaa, Transformation of

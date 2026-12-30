@@ -56,27 +56,53 @@ pip install -e ".[dev]"
 
 ## Use
 
-Try every method on one state and see what the calibration rule would pick:
+**Get a circuit for your own state.** Put the amplitudes in a `.npy` file, or in a text file with one number
+per line. The command tries all methods, predicts their fidelity from calibration data, and saves the best
+circuit as OpenQASM 3:
+
+```bash
+qstateprep prepare state.npy --device sherbrooke --out circuit.qasm
+qstateprep prepare histogram.csv --probabilities --out circuit.qasm   # load a distribution
+```
+
+Add `--compiled` to get the circuit in the native gates of the device. Without a file, `--family` and
+`--qubits` choose one of the built-in states.
+
+**Run it and measure the fidelity.** A real device does not show its state, so the fidelity is estimated
+from measurements in randomly drawn bases:
+
+```bash
+qstateprep measure --family ising --qubits 5             # simulated device
+qstateprep measure --family ising --qubits 5 --ibm any   # real device, least busy one
+```
+
+The second line needs an IBM Quantum account saved with `QiskitRuntimeService.save_account` and uses its
+device time. It reads the current calibration first, so the circuit fits the device as it is that day.
+This path has been tested with IBM's simulated backends only, not yet on a real device.
+
+**Compare all methods** on one state, with the noise simulated:
 
 ```bash
 qstateprep compare --family ising --qubits 5 --device sherbrooke
 ```
 
-From Python, with your own amplitudes:
+**From Python:**
 
 ```python
 import numpy as np
 from qstateprep.devices import get_device
-from qstateprep.evaluate import evaluate
-from qstateprep.methods import mps, schmidt
+from qstateprep.evaluate import simulate
+from qstateprep.prepare import prepare, save_circuit
 
-target = np.sqrt(np.linspace(1, 2, 32))
+x = np.linspace(-4, 4, 32)
+target = np.exp(-(x**2) / 4) * np.exp(2j * x)  # a moving wave packet
 target = target / np.linalg.norm(target)
 device = get_device("sherbrooke", 5)
 
-for circuit in (schmidt(target), mps(target, bond=2)):
-    result = evaluate(circuit, target, device)
-    print(circuit.name, result["two_qubit_gates"], round(result["f_noisy"], 3))
+best = prepare(target, device)
+print(best.name, best.plan.f_estimated)
+print(simulate(best.plan, target, device)["f_noisy"])
+save_circuit(best.circuit, "packet.qasm")
 ```
 
 ## Reproduce everything
@@ -100,7 +126,8 @@ version that finishes in about a minute and goes to `results-quick/`, away from 
 | Low-rank Schmidt | no | rank | between the last row and Schmidt |
 | Matrix product state | no | bond dimension | 2n - 3 for bond 2 |
 | Largest amplitudes (Gleinig and Hoefler) | no | number kept, k | grows like k times n |
-| Variational | no | depth d | (n - 1)(d - 1) |
+| Variational layers | no | depth d | (n - 1)(d - 1) |
+| CNOT blocks | no | CNOTs, k | k, and no routing on a chain |
 
 The encoders for classical data (basis, angle, IQP, amplitude) are in `encodings.py`.
 
@@ -111,15 +138,19 @@ src/qstateprep/
   states.py         target states
   methods/          one file per group of methods
   devices.py        chains of qubits cut from IBM calibration snapshots
-  evaluate.py       compile, add noise, score
+  evaluate.py       compile, predict, add noise, score
+  prepare.py        find the best circuit for a state and save it
+  hardware.py       estimate the fidelity from measurements, also on real devices
   experiments.py    the experiments and their settings
   analysis.py       choosing and averaging
   figures.py        figures
   report.py         numbers and tables for the report
+  page.py           interactive results page
 tests/              run with: pytest -n auto
 results/            raw data behind every figure
 figures/            figures as PNG and PDF
 report/             LaTeX source and PDF
+docs/               interactive results page, one HTML file
 ```
 
 ## Limits

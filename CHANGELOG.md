@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.1.0 (December 2026)
+
+### Added
+
+- A new method, CNOT blocks: trained circuits for a chain of qubits in which every CNOT brings four free
+  angles. It needs fewer CNOTs than the layered variational circuit and no routing.
+- `qstateprep prepare` finds the best circuit for your own state on a given device and saves it as
+  OpenQASM 3 or QPY.
+- `qstateprep measure` runs that circuit and estimates its fidelity from measurements, on a simulated
+  device or on a real one from IBM.
+- Targets with nine and ten qubits.
+- The energy of the Ising states and the mean of the smooth distributions, computed from the noisy state.
+- An interactive page with the results in `docs/`.
+
+### Changed
+
+- `qstateprep compare` also accepts a file with your own state.
+- The trainability experiment counts CNOTs and covers both kinds of trained circuits.
+
 ## 2.0.1 (December 2026)
 
 - Added the MIT licence.
